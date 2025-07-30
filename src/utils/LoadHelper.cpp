@@ -66,7 +66,6 @@ bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, CdGe
         it->loc = 1;
         if (CdID::is20inch(id)) {
             it->res = res_20inch;
-            int id_module = CdID::module(id);
             it->type = Pmttype::_PMTINCH20;
         } 
         else if (CdID::is3inch(id)) {

@@ -29,11 +29,6 @@ inline constexpr DetectorType& operator|=(DetectorType& lhs, DetectorType rhs) n
     return lhs;
 }
 
-inline constexpr DetectorType& operator|=(DetectorType& lhs, DetectorType rhs) noexcept {
-    lhs = lhs | rhs;
-    return lhs;
-}
-
 inline constexpr DetectorType& operator&=(DetectorType& lhs, DetectorType rhs) noexcept {
     lhs = lhs & rhs;
     return lhs;
