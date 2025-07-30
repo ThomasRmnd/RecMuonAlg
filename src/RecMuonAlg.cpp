@@ -217,6 +217,8 @@ bool RecMuonAlg::execute() {
         JM::addHeaderObject(nav, tt_hdr);
     }
 
+    std::cin.get();
+
     LogInfo << "Added the track reconstruction header\n";
 
 	return true;
