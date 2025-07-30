@@ -109,9 +109,9 @@ bool RecMuonAlg::initLoader() {
 	}
 
     if (m_use_joint_loader)
-        m_loader = std::make_unique<JointLoader>("JointLoader", &m_pmt_table, m_loader_time_window, cd_filler, wp_filler, tt_filler, &m_geom_svc);
+        m_loader = std::make_unique<JointLoader>("JointLoader", &m_pmt_table, m_loader_time_window, cd_filler, wp_filler, tt_filler, m_geom_svc);
 	else
-        m_loader = std::make_unique<BasicLoader>("BasicLoader", &m_pmt_table, cd_filler, wp_filler, tt_filler, &m_geom_svc);
+        m_loader = std::make_unique<BasicLoader>("BasicLoader", &m_pmt_table, cd_filler, wp_filler, tt_filler, m_geom_svc);
 
 	if (!m_loader) {
 		LogError << "Failed to create loader\n";
