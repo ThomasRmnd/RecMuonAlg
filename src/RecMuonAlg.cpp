@@ -105,13 +105,13 @@ bool RecMuonAlg::initLoader() {
 		wp_filler = std::make_shared<WpRangeFiller>("WpRangeFiller", m_sigma_pmt_wp);
 	}
 	if ( (chosen_detector_type & DetectorType::TT) == DetectorType::TT ) {
-		tt_filler = std::make_shared<TtRangeFiller>("TtRangeFiller", m_sigma_pmt_tt, &m_tt_svc);
+		tt_filler = std::make_shared<TtRangeFiller>("TtRangeFiller", m_sigma_pmt_tt, m_tt_svc);
 	}
 
     if (m_use_joint_loader)
-        m_loader = std::make_unique<JointLoader>("JointLoader", &m_geom_svc, &m_pmt_table, m_loader_time_window, cd_filler, wp_filler, tt_filler);
+        m_loader = std::make_unique<JointLoader>("JointLoader", &m_pmt_table, m_loader_time_window, cd_filler, wp_filler, tt_filler, &m_geom_svc);
 	else
-        m_loader = std::make_unique<BasicLoader>("BasicLoader", &m_geom_svc, &m_pmt_table, cd_filler, wp_filler, tt_filler);
+        m_loader = std::make_unique<BasicLoader>("BasicLoader", &m_pmt_table, cd_filler, wp_filler, tt_filler, &m_geom_svc);
 
 	if (!m_loader) {
 		LogError << "Failed to create loader\n";
