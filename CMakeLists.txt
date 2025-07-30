@@ -13,7 +13,7 @@ SHARED
     src/loader/tt/TtRangeFiller.cpp
     src/loader/wp/WpRangeFiller.cpp
 
-    src/utils/load_helper.cpp
+    src/utils/LoadHelper.cpp
     
 DEPENDS
 
