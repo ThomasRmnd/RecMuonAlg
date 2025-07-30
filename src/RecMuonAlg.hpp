@@ -48,7 +48,6 @@ private:
 	// Geometry
 
 	IRecGeomSvc* m_geom_svc;
-	IPMTParamSvc* m_pmt_svc;
 	ITTGeomSvc* m_tt_svc;
 
 	// Loader

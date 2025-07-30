@@ -76,13 +76,6 @@ bool RecMuonAlg::initGeomSvc() {
     }
     m_geom_svc = geomsvc.data();
 
-    SniperPtr<IPMTParamSvc> pmtsvc(*getRoot(), "PMTParamSvc");
-    if (pmtsvc.invalid()) {
-        LogError << "Cannot get the PMTParamSvc\n";
-        return false;
-    }
-    m_pmt_svc = pmtsvc.data();
-
     SniperPtr<ITTGeomSvc> ttsvc(getParent(), "TTGeomSvc");
     if (ttsvc.invalid()) {
         LogError << "Cannot get the TTGeomSvc\n";
@@ -101,11 +94,11 @@ bool RecMuonAlg::initLoader() {
 
 	if ( (chosen_detector_type & DetectorType::CD) == DetectorType::CD ) {
 		if (m_use_20inch && m_use_3inch) 
-			cd_filler = std::make_shared<CdRangeFiller>("CdRangeFiller", m_sigma_pmt_20inch, m_sigma_pmt_3inch, &m_pmt_svc);
+			cd_filler = std::make_shared<CdRangeFiller>("CdRangeFiller", m_sigma_pmt_20inch, m_sigma_pmt_3inch);
 		else if (m_use_20inch)
-			cd_filler = std::make_shared<CdLRangeFiller>("CdLRangeFiller", m_sigma_pmt_20inch, &m_pmt_svc);
+			cd_filler = std::make_shared<CdLRangeFiller>("CdLRangeFiller", m_sigma_pmt_20inch);
 		else if (m_use_3inch) 
-			cd_filler = std::make_shared<CdSRangeFiller>("CdSRangeFiller", m_sigma_pmt_3inch, &m_pmt_svc);
+			cd_filler = std::make_shared<CdSRangeFiller>("CdSRangeFiller", m_sigma_pmt_3inch);
 		// else cd_filler = nullptr;
 	}
 	if ( (chosen_detector_type & DetectorType::WP) == DetectorType::WP ) {
