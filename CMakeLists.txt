@@ -2,7 +2,7 @@ PKG(RecMuonAlg
 
 MODULE
 
-SHARED
+FILES
 
     src/loader/BasicLoader.cpp
     src/loader/Loader.cpp
