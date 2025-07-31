@@ -1,7 +1,5 @@
 #include "loader/wp/WpRangeFiller.hpp"
 
-#include "SniperKernel/ToolFactory.h"
-
 #include "Event/WpCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
 #include "Identifier/WpID.h"
@@ -14,9 +12,7 @@ WpRangeFiller::WpRangeFiller(const std::string& name, double res_wp) :
 {}
 
 std::size_t WpRangeFiller::size() {
-    if (!initGeomSvc()) {
-        throw std::runtime_error("You need first to set the geometry");
-    }
+    if (!m_geom) return 0ul;
     return m_geom->getPmtNum();
 }
 
@@ -39,12 +35,10 @@ bool WpRangeFiller::loadGeom() {
 
 bool WpRangeFiller::fill(JM::EvtNavigator* nav) {
     JM::WpCalibHeader* wp_hdr = JM::getHeaderObject<JM::WpCalibHeader>(nav);
-    if (wp_hdr) {
-        if (wp_hdr->event()) {
-            const std::list<JM::CalibPmtChannel*>& clb_list = wp_hdr->event()->calibPMTCol();
-            LogInfo << "Loading " << clb_list.size() << " WP PMTs\n";
-            if (!loadCol(clb_list)) return false;
-        }
+    if (wp_hdr && wp_hdr->event()) {
+        const std::list<JM::CalibPmtChannel*>& clb_list = wp_hdr->event()->calibPMTCol();
+        LogInfo << "Loading " << clb_list.size() << " WP PMTs\n";
+        if (!loadCol(clb_list)) return false;
     }
     return true;
 }

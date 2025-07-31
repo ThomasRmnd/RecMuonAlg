@@ -5,7 +5,13 @@
 
 #include "Geometry/IRecGeomSvc.hh"
 
-Loader::Loader(const std::string& name, PmtTable* pmt_table, const std::shared_ptr<RangeFiller<CdGeom>>& cd_filler, const std::shared_ptr<RangeFiller<WpGeom>>& wp_filler, const std::shared_ptr<RangeFiller<TtGeom>>& tt_filler, IRecGeomSvc* geom_svc) :
+Loader::Loader(
+    const std::string& name, 
+    PmtTable* pmt_table, 
+    const std::shared_ptr<RangeFiller<CdGeom>>& cd_filler, 
+    const std::shared_ptr<RangeFiller<WpGeom>>& wp_filler, 
+    const std::shared_ptr<RangeFiller<TtGeom>>& tt_filler, IRecGeomSvc* geom_svc
+) :
     ToolBase{name},
     m_pmt_table{pmt_table},
     m_geom_svc{geom_svc},
@@ -69,9 +75,9 @@ bool Loader::initGeomSvc() {
 }
 
 bool Loader::finalize() {
-    if (m_cd_filler) if (!m_cd_filler->finalize()) return false;
-    if (m_wp_filler) if (!m_wp_filler->finalize()) return false;
-    if (m_tt_filler) if (!m_tt_filler->finalize()) return false;
+    if (m_cd_filler && !m_cd_filler->finalize()) return false;
+    if (m_wp_filler && !m_wp_filler->finalize()) return false;
+    if (m_tt_filler && !m_tt_filler->finalize()) return false;
     return true;
 }
 

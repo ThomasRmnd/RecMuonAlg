@@ -3,7 +3,6 @@
 #include "Event/CdLpmtCalibHeader.h"
 #include "Event/CdSpmtCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
-#include "Identifier/CdID.h"
 
 #include "utils/LoadHelper.hpp"
 
@@ -14,6 +13,7 @@ CdRangeFiller::CdRangeFiller(const std::string& name, double res_20inch, double 
 {}
 
 std::size_t CdRangeFiller::size() {
+    if (!m_geom) return 0ul;
     return m_geom->getPmtNum();
 }
 
@@ -23,20 +23,16 @@ bool CdRangeFiller::loadGeom() {
 
 bool CdRangeFiller::fill(JM::EvtNavigator* nav) {
     JM::CdLpmtCalibHeader* cdl_hdr = JM::getHeaderObject<JM::CdLpmtCalibHeader>(nav);
-    if (cdl_hdr) {
-        if (cdl_hdr->event()) {
-            const std::list<JM::CalibPmtChannel*>& clb_list = cdl_hdr->event()->calibPMTCol();
-            LogInfo << "Loading " << clb_list.size() << " 20-inch PMTs for CD\n";
-            if (!loadCol(clb_list)) return false;
-        }
+    if (cdl_hdr && cdl_hdr->event()) {
+        const std::list<JM::CalibPmtChannel*>& clb_list = cdl_hdr->event()->calibPMTCol();
+        LogInfo << "Loading " << clb_list.size() << " 20-inch PMTs for CD\n";
+        if (!loadCol(clb_list)) return false;
     }
     JM::CdSpmtCalibHeader* cds_hdr = JM::getHeaderObject<JM::CdSpmtCalibHeader>(nav);
-    if (cds_hdr) {
-        if (cds_hdr->event()) {
-            const std::list<JM::CalibPmtChannel*>& clb_list = cds_hdr->event()->calibPMTCol();
-            LogInfo << "Loading " << clb_list.size() << " 3-inch PMTs for CD\n";
-            if (!loadCol(clb_list)) return false;
-        }
+    if (cds_hdr && cds_hdr->event()) {
+        const std::list<JM::CalibPmtChannel*>& clb_list = cds_hdr->event()->calibPMTCol();
+        LogInfo << "Loading " << clb_list.size() << " 3-inch PMTs for CD\n";
+        if (!loadCol(clb_list)) return false;
     }
     return true;
 }

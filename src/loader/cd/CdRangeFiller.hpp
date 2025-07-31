@@ -4,7 +4,6 @@
 #include <list>
 
 #include "Event/CalibPmtChannel.h"
-#include "Geometry/IPMTParamSvc.h"
 
 #include "loader/RangeFiller.hpp"
 

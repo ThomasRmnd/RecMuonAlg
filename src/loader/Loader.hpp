@@ -11,11 +11,26 @@
 
 #include "loader/RangeFiller.hpp"
 
+/**
+ * @class Loader
+ * 
+ * @brief Base class for PMT table loaders.
+ * 
+ * It processes `NavBuffer` and fills the corresponding range(s) of PMT using `RangeFiller` for
+ * each detector type (CD, WP and TT).
+ */
 class Loader : public ToolBase {
 
 public:
 
-    Loader(const std::string& name, PmtTable* pmt_table, const std::shared_ptr<RangeFiller<CdGeom>>& cd_filler, const std::shared_ptr<RangeFiller<WpGeom>>& wp_filler, const std::shared_ptr<RangeFiller<TtGeom>>& tt_filler, IRecGeomSvc* geom_svc);
+    Loader(
+        const std::string& name, 
+        PmtTable* pmt_table, 
+        const std::shared_ptr<RangeFiller<CdGeom>>& cd_filler, 
+        const std::shared_ptr<RangeFiller<WpGeom>>& wp_filler, 
+        const std::shared_ptr<RangeFiller<TtGeom>>& tt_filler, 
+        IRecGeomSvc* geom_svc
+    );
 
     virtual ~Loader() = default;
 
@@ -26,8 +41,8 @@ public:
 
 protected:
 
-    PmtTable* m_pmt_table;
-    IRecGeomSvc* m_geom_svc;
+    PmtTable* m_pmt_table = nullptr;
+    IRecGeomSvc* m_geom_svc = nullptr;
 
     std::shared_ptr<RangeFiller<CdGeom>> m_cd_filler;
     std::shared_ptr<RangeFiller<WpGeom>> m_wp_filler;

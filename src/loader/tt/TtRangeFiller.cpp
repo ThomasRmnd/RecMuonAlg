@@ -25,6 +25,7 @@ bool TtRangeFiller::initTTGeomSvc() {
 }
 
 std::size_t TtRangeFiller::size() {
+    if (!m_geom) return 0ul;
     return m_geom->getChannelNum();
 }
 
@@ -40,8 +41,6 @@ bool TtRangeFiller::loadGeom() {
         it->loc = 3;
         it->res = m_res_tt;
         it->type = Pmttype::_PMTTT;
-        std::cout << "TTGeomSvc: (x, y, z) = (" << m_tt_geom->getChannelPos(itgeom->first, 0) << ", " << m_tt_geom->getChannelPos(itgeom->first, 1) << ", " << m_tt_geom->getChannelPos(itgeom->first, 2) << ")\n";
-        std::cout << "RecGeomSvc: (x, y, z) = (" << m_geom->getChannel(itgeom->first)->getCenter().X() << ", " << m_geom->getChannel(itgeom->first)->getCenter().Y() << ", " << m_geom->getChannel(itgeom->first)->getCenter().Z() << ")\n";
         ++itgeom;
     }
     return true;
@@ -49,12 +48,10 @@ bool TtRangeFiller::loadGeom() {
 
 bool TtRangeFiller::fill(JM::EvtNavigator* nav) {
     JM::TtCalibHeader* tt_hdr = JM::getHeaderObject<JM::TtCalibHeader>(nav);
-    if (tt_hdr) {
-        if (tt_hdr->event()) {
-            const std::list<JM::CalibTtChannel*>& clb_list = tt_hdr->event()->calibTtCol();
-            LogInfo << "Loading " << clb_list.size() << " TT PMTs\n";
-            if (!loadCol(clb_list)) return false;
-        }
+    if (tt_hdr && tt_hdr->event()) {
+        const std::list<JM::CalibTtChannel*>& clb_list = tt_hdr->event()->calibTtCol();
+        LogInfo << "Loading " << clb_list.size() << " TT PMTs\n";
+        if (!loadCol(clb_list)) return false;
     }
     return true;
 }
@@ -70,10 +67,11 @@ bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
         it->used = true;
         it->q = pmt->nPE();
         it->fht = pmt->time();
-        double x = m_tt_geom->getChannelPos(id, 0);
-        double y = m_tt_geom->getChannelPos(id, 1);
-        double z = m_geom->getChannel(id)->getCenter().Z();
-        it->pos = TVector3(x, y, z);
+        it->pos = TVector3(
+            m_tt_geom->getChannelPos(id, 0), 
+            m_tt_geom->getChannelPos(id, 1), 
+            m_geom->getChannel(id)->getCenter().Z()
+        );
         ++it;
     }
     return true;

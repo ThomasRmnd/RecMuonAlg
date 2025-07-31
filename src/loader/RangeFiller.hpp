@@ -11,14 +11,18 @@
 
 /**
  * @class RangeFiller
- * @tparam GeomType
+ * @tparam GeomType The geometry type, which defines the detector type.
  * 
- * @brief Class used to manage a range of the PMT table.
+ * @brief Base class used to manage a range of the PMT table. 
+ * 
+ * To correctly initialize this class:
  * 1. Set the geometry with `setGeom`.
  * 2. Get the number of PMTs with `size`.
  * 3. Set the range with `setRange`.
  * 4. Initialize with `initialize`.
  * 5. Use fill for each event
+ * 
+ * It processes `EvtNavigator` to fill the range of PMT.
  */
 template <typename GeomType>
 class RangeFiller : public ToolBase {
@@ -38,10 +42,13 @@ public:
     
     virtual bool finalize() override { return true; }
 
+    // Set the geometry.
     void setGeom(GeomType* geom) { m_geom = geom; }
     
+    // Get the size of the PMT table. This method need to be called after setGeom.
     virtual std::size_t size() = 0;
     
+    // Set the range.
     void setRange(PmtTable::iterator first, PmtTable::iterator last) {
         m_first = first;
         m_last = last;

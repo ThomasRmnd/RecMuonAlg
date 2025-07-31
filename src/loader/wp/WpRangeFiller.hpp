@@ -3,9 +3,9 @@
 
 #include <list>
 
-#include "loader/RangeFiller.hpp"
-
 #include "Event/CalibPmtChannel.h"
+
+#include "loader/RangeFiller.hpp"
 
 class WpRangeFiller : public RangeFiller<WpGeom> {
 

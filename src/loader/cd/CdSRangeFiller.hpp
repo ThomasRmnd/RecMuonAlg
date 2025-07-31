@@ -3,10 +3,9 @@
 
 #include <list>
 
-#include "loader/RangeFiller.hpp"
-
 #include "Event/CalibPmtChannel.h"
-#include "Geometry/IPMTParamSvc.h"
+
+#include "loader/RangeFiller.hpp"
 
 class CdSRangeFiller : public RangeFiller<CdGeom> {
 

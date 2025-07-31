@@ -37,15 +37,9 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
         }
 
         PmtTable::iterator it_table = table_first + i;
-        it_table->value = (*it)->pmtId();
         it_table->used = true;
         it_table->q = (*it)->nPE();
-        if (JunoDetectorID::isCd(id)) {
-            it_table->fht = (*it)->firstHitTime();
-        }
-        else if (JunoDetectorID::isWp(id)) {
-            it_table->fht = *std::min_element((*it)->time().begin(), (*it)->time().end()); // should be firstHitTime() but fht is offset by 100 in the software
-        }
+        it_table->fht = (*it)->firstHitTime();
         it_table->hitq = (*it)->charge();
         it_table->hittime = (*it)->time();
     }
@@ -61,6 +55,7 @@ bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, CdGe
             return false;
         }
         it->pmtid = id.getValue();
+        it->value = static_cast<int>(id.getValue());
         it->used = false;
         it->pos = pmt->getCenter();
         it->loc = 1;

@@ -12,7 +12,6 @@ FILES
     src/loader/cd/CdSRangeFiller.cpp
     src/loader/tt/TtRangeFiller.cpp
     src/loader/wp/WpRangeFiller.cpp
-
     src/utils/LoadHelper.cpp
     
 DEPENDS

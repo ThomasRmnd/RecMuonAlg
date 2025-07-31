@@ -9,7 +9,7 @@ bool BasicLoader::load(JM::NavBuffer* buf) {
     }
     JM::EvtNavigator* nav = buf->curEvt();
     if (!nav) {
-        LogError << "EvtNavigator is nullptr\n";
+        LogError << "Current EvtNavigator is nullptr\n";
         return false;
     }
 

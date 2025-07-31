@@ -1,10 +1,7 @@
 #include "loader/cd/CdSRangeFiller.hpp"
 
-#include "SniperKernel/ToolFactory.h"
-
 #include "Event/CdSpmtCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
-#include "Identifier/CdID.h"
 
 #include "utils/LoadHelper.hpp"
 
@@ -14,6 +11,7 @@ CdSRangeFiller::CdSRangeFiller(const std::string& name, double res_3inch) :
 {}
 
 std::size_t CdSRangeFiller::size() {
+    if (!m_geom) return 0ul;
     return m_geom->getPmtNum();
 }
 
@@ -23,12 +21,10 @@ bool CdSRangeFiller::loadGeom() {
 
 bool CdSRangeFiller::fill(JM::EvtNavigator* nav) {
     JM::CdSpmtCalibHeader* cds_hdr = JM::getHeaderObject<JM::CdSpmtCalibHeader>(nav);
-    if (cds_hdr) {
-        if (cds_hdr->event()) {
-            const std::list<JM::CalibPmtChannel*>& clb_list = cds_hdr->event()->calibPMTCol();
-            LogInfo << "Loading " << clb_list.size() << " 3-inch PMTs for CD\n";
-            if (!loadCol(clb_list)) return false;
-        }
+    if (cds_hdr && cds_hdr->event()) {
+        const std::list<JM::CalibPmtChannel*>& clb_list = cds_hdr->event()->calibPMTCol();
+        LogInfo << "Loading " << clb_list.size() << " 3-inch PMTs for CD\n";
+        if (!loadCol(clb_list)) return false;
     }
     return true;
 }
