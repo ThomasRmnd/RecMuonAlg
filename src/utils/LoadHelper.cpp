@@ -38,6 +38,7 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
 
         PmtTable::iterator it_table = table_first + i;
         it_table->used = true;
+        it_table->value = (*it)->pmtId();
         it_table->q = (*it)->nPE();
         it_table->fht = (*it)->firstHitTime();
         it_table->hitq = (*it)->charge();
