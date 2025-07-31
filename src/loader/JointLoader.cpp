@@ -26,7 +26,7 @@ bool JointLoader::load(JM::NavBuffer* buf) {
     }
     JM::EvtNavigator* nav = buf->curEvt();
     if (!nav) {
-        LogError << "EvtNavigator is nullptr\n";
+        LogError << "Current EvtNavigator is nullptr\n";
         return false;
     }
 
@@ -54,6 +54,10 @@ bool JointLoader::load(JM::NavBuffer* buf) {
     for (JM::NavBuffer::Iterator it = buf->begin(); it != buf->end(); ++it) {
         if (it == buf->current()) continue;
         nav = it->get();
+        if (!nav) {
+            LogError << "EvtNavigator is nullptr\n";
+            return false;
+        }
         m_other_ts = TimeStamp{nav->TimeStamp().GetTimeSpec()};
         m_other_type = getDetectorType(nav);
         if (m_other_type == DetectorType::UNKNOWN) {

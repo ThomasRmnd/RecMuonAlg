@@ -1,6 +1,9 @@
 #include "loader/Loader.hpp"
 
 #include "SniperKernel/SniperLog.h"
+#include "SniperKernel/SniperPtr.h"
+
+#include "Geometry/IRecGeomSvc.hh"
 
 Loader::Loader(const std::string& name, PmtTable* pmt_table, const std::shared_ptr<RangeFiller<CdGeom>>& cd_filler, const std::shared_ptr<RangeFiller<WpGeom>>& wp_filler, const std::shared_ptr<RangeFiller<TtGeom>>& tt_filler, IRecGeomSvc* geom_svc) :
     ToolBase{name},
@@ -12,6 +15,13 @@ Loader::Loader(const std::string& name, PmtTable* pmt_table, const std::shared_p
 {}
 
 bool Loader::initialize() {
+    SniperPtr<IRecGeomSvc> geomsvc(getParent(), "RecGeomSvc");
+    if (geomsvc.invalid()) {
+        LogError << "Cannot retrieve RecGeomSvc like RecMuonAlg\n";
+        return false;
+    }
+    LogInfo << "Can retrieve RecGeomSvc like RecMuonAlg!\n";
+
     if (!initGeomSvc()) return false;
     if (m_cd_filler) {
         m_cd_filler->setRange(m_cd_it, m_wp_it);
