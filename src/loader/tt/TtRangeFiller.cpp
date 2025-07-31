@@ -40,6 +40,8 @@ bool TtRangeFiller::loadGeom() {
         it->loc = 3;
         it->res = m_res_tt;
         it->type = Pmttype::_PMTTT;
+        std::cout << "TTGeomSvc: (x, y, z) = (" << m_tt_geom->getChannelPos(itgeom->first, 0) << ", " << m_tt_geom->getChannelPos(itgeom->first, 1) << ", " << m_tt_geom->getChannelPos(itgeom->first, 2) << ")\n";
+        std::cout << "RecGeomSvc: (x, y, z) = (" << m_geom->getChannel(itgeom->first)->getCenter().X() << ", " << m_geom->getChannel(itgeom->first)->getCenter().Y() << ", " << m_geom->getChannel(itgeom->first)->getCenter().Z() << ")\n";
         ++itgeom;
     }
     return true;
@@ -71,8 +73,6 @@ bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
         double x = m_tt_geom->getChannelPos(id, 0);
         double y = m_tt_geom->getChannelPos(id, 1);
         double z = m_geom->getChannel(id)->getCenter().Z();
-        std::cout << "TTGeomSvc: (x, y, z) = (" << x << ", " << y << ", " << m_tt_geom->getChannelPos(id, 2) << ")\n";
-        std::cout << "RecGeomSvc: (x, y, z) = (" << m_geom->getChannel(id)->getCenter().X() << ", " << m_geom->getChannel(id)->getCenter().Y() << ", " << z << ")\n";
         it->pos = TVector3(x, y, z);
         ++it;
     }
