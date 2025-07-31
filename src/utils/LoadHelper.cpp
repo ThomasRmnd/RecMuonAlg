@@ -37,8 +37,11 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
         }
 
         PmtTable::iterator it_table = table_first + i;
-        it_table->used = true;
+        if (it_table->value != (*it)->pmtId()) {
+            LogWarn << "Previous value (" << it_table->value << ") is different from the new (" << (*it)->pmtId() << ")\n";
+        }
         it_table->value = (*it)->pmtId();
+        it_table->used = true;
         it_table->q = (*it)->nPE();
         it_table->fht = (*it)->firstHitTime();
         it_table->hitq = (*it)->charge();
@@ -56,7 +59,7 @@ bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, CdGe
             return false;
         }
         it->pmtid = id.getValue();
-        it->value = static_cast<int>(id.getValue());
+        it->value = id.getValue();
         it->used = false;
         it->pos = pmt->getCenter();
         it->loc = 1;
