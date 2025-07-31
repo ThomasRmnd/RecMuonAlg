@@ -24,6 +24,8 @@ bool WpRangeFiller::loadGeom() {
             LogError << "Failed to get PMT for WP of ID: " << id << '\n';
             return false;
         }
+        it->pmtid = id.getValue();
+        it->value = static_cast<int>(id.getValue());
         it->used = false;
         it->pos = pmt->getCenter();
         it->loc = 2;

@@ -36,6 +36,8 @@ bool TtRangeFiller::loadGeom() {
             LogError << "Failed to get PmtGeom instance of index: " << std::distance(m_first, it) << '\n';
             return false;
         }
+        it->pmtid = itgeom->first;
+        it->value = static_cast<int>(itgeom->first);
         it->used = false;
         it->pos = itgeom->second->getCenter();
         it->loc = 3;
@@ -63,7 +65,8 @@ bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
         if (std::distance(m_first, m_last) <= std::distance(m_first, it)) {
             LogError << "Mismatch between data and geometry, ID: " << id << ", index: " << std::distance(m_first, it) << '\n';
         }
-        it->value = pmt->pmtId();
+        it->pmtid = pmt->pmtId();
+        it->value = static_cast<int>(pmt->pmtId());
         it->used = true;
         it->q = pmt->nPE();
         it->fht = pmt->time();
