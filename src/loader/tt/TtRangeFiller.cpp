@@ -25,9 +25,6 @@ bool TtRangeFiller::initTTGeomSvc() {
 }
 
 std::size_t TtRangeFiller::size() {
-    if (!initGeomSvc()) {
-        throw std::runtime_error("You need first to set the geometry");
-    }
     return m_geom->getChannelNum();
 }
 
@@ -74,6 +71,8 @@ bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
         double x = m_tt_geom->getChannelPos(id, 0);
         double y = m_tt_geom->getChannelPos(id, 1);
         double z = m_geom->getChannel(id)->getCenter().Z();
+        std::cout << "TTGeomSvc: (x, y, z) = (" << x << ", " << y << ", " << m_tt_geom->getChannelPos(id, 2) << ")\n";
+        std::cout << "RecGeomSvc: (x, y, z) = (" << m_geom->getChannel(id)->getCenter().X(); << ", " << m_geom->getChannel(id)->getCenter().Y(); << ", " << z << ")\n";
         it->pos = TVector3(x, y, z);
         ++it;
     }

@@ -14,10 +14,7 @@ bool BasicLoader::load(JM::NavBuffer* buf) {
     }
 
     unload();
-    
-    if (m_cd_filler && !m_cd_filler->fill(nav)) return false;
-    if (m_wp_filler && !m_wp_filler->fill(nav)) return false;
-    if (m_tt_filler && !m_tt_filler->fill(nav)) return false;
+    if (!loadNav(nav)) return false;
 
     return true;
 }

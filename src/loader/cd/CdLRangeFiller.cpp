@@ -14,10 +14,7 @@ CdLRangeFiller::CdLRangeFiller(const std::string& name, double res_20inch) :
 {}
 
 std::size_t CdLRangeFiller::size() {
-    if (!initGeomSvc()) {
-        throw std::runtime_error("You need first to set the geometry");
-    }
-    return m_geom->findPmt20inchNum();
+    return m_geom->getPmtNum();
 }
 
 bool CdLRangeFiller::loadGeom() {

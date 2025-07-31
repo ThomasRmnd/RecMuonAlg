@@ -27,6 +27,7 @@ protected:
     DetectorType m_other_type;
 
     DetectorType getDetectorType(JM::EvtNavigator* nav);
+    void laodNav(JM::EvtNavigator* nav);
     void changeRefTime(double diff_ts);
     void changeRefTimeInRange(double diff_ts, PmtTable::iterator first, PmtTable::iterator last);
     void unloadPrev();

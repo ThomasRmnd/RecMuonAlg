@@ -15,13 +15,6 @@ Loader::Loader(const std::string& name, PmtTable* pmt_table, const std::shared_p
 {}
 
 bool Loader::initialize() {
-    SniperPtr<IRecGeomSvc> geomsvc(getParent(), "RecGeomSvc");
-    if (geomsvc.invalid()) {
-        LogError << "Cannot retrieve RecGeomSvc like RecMuonAlg\n";
-        return false;
-    }
-    LogInfo << "Can retrieve RecGeomSvc like RecMuonAlg!\n";
-
     if (!initGeomSvc()) return false;
     if (m_cd_filler) {
         m_cd_filler->setRange(m_cd_it, m_wp_it);
@@ -79,6 +72,13 @@ bool Loader::finalize() {
     if (m_cd_filler) if (!m_cd_filler->finalize()) return false;
     if (m_wp_filler) if (!m_wp_filler->finalize()) return false;
     if (m_tt_filler) if (!m_tt_filler->finalize()) return false;
+    return true;
+}
+
+bool Loader::loadNav(JM::EvtNavigator* nav) {
+    if (m_cd_filler && !m_cd_filler->fill(nav)) return false;
+    if (m_wp_filler && !m_wp_filler->fill(nav)) return false;
+    if (m_tt_filler && !m_tt_filler->fill(nav)) return false;
     return true;
 }
 

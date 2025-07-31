@@ -14,10 +14,7 @@ CdSRangeFiller::CdSRangeFiller(const std::string& name, double res_3inch) :
 {}
 
 std::size_t CdSRangeFiller::size() {
-    if (!initGeomSvc()) {
-        throw std::runtime_error("You need first to set the geometry");
-    }
-    return m_geom->findPmt3inchNum();
+    return m_geom->getPmtNum();
 }
 
 bool CdSRangeFiller::loadGeom() {

@@ -38,6 +38,7 @@ protected:
     PmtTable::iterator m_tt_it;
 
     bool initGeomSvc();
+    bool loadNav(JM::EvtNavigator* nav);
     void unload();
 
 };

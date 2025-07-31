@@ -18,6 +18,7 @@
  * 2. Get the number of PMTs with `size`.
  * 3. Set the range with `setRange`.
  * 4. Initialize with `initialize`.
+ * 5. Use fill for each event
  */
 template <typename GeomType>
 class RangeFiller : public ToolBase {

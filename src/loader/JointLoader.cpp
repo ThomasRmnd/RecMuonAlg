@@ -39,17 +39,7 @@ bool JointLoader::load(JM::NavBuffer* buf) {
         return true;
     }
 
-    if (m_cd_filler && !m_cd_filler->fill(nav)) return false;
-    if (m_wp_filler && !m_wp_filler->fill(nav)) return false;
-    if (m_tt_filler && !m_tt_filler->fill(nav)) return false;
-
-    std::size_t n_cd_used = std::count_if(m_cd_it, m_wp_it, [](const PmtProp& pmt) { return pmt.used; });
-    std::size_t n_wp_used = std::count_if(m_wp_it, m_tt_it, [](const PmtProp& pmt) { return pmt.used; });
-    std::size_t n_tt_used = std::count_if(m_tt_it, m_pmt_table->end(), [](const PmtProp& pmt) { return pmt.used; });
-
-    LogInfo << "Number of PMTs in CD: " << std::distance(m_cd_it, m_wp_it) << ", used: " << n_cd_used << '\n';
-    LogInfo << "Number of PMTs in WP: " << std::distance(m_wp_it, m_tt_it) << ", used: " << n_wp_used << '\n';
-    LogInfo << "Number of PMTs in TT: " << std::distance(m_tt_it, m_pmt_table->end()) << ", used: " << n_tt_used << '\n';
+    if (!loadNav(nav)) return false;
 
     for (JM::NavBuffer::Iterator it = buf->begin(); it != buf->end(); ++it) {
         if (it == buf->current()) continue;
@@ -72,9 +62,7 @@ bool JointLoader::load(JM::NavBuffer* buf) {
         if (diff_ts_ns < m_time_window.first || m_time_window.second < diff_ts_ns) continue;
         LogInfo << "Entries are associated: " << m_cur_ts << " - " << m_other_ts << " = " << diff_ts_ns << " ns\n";
 
-        if (m_cd_filler && !m_cd_filler->fill(nav)) return false;
-        if (m_wp_filler && !m_wp_filler->fill(nav)) return false;
-        if (m_tt_filler && !m_tt_filler->fill(nav)) return false;
+        if (!loadNav(nav)) return false;
 
         changeRefTime(diff_ts_ns);
         m_cur_type |= m_other_type;
