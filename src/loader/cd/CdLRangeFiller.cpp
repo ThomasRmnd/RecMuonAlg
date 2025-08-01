@@ -12,7 +12,7 @@ CdLRangeFiller::CdLRangeFiller(const std::string& name, double res_20inch) :
 
 std::size_t CdLRangeFiller::size() {
     if (!m_geom) return 0ul;
-    return m_geom->getPmtNum();
+    return m_geom->findPmt20inchNum();
 }
 
 bool CdLRangeFiller::loadGeom() {

@@ -12,13 +12,6 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
     for (CalibPmtList::const_iterator it = clb_first; it != clb_last; ++it) {
         Identifier id = Identifier((*it)->pmtId());
         int i;
-
-        if (!(*it)->charge().size() || !(*it)->time().size()) {
-            LogWarn << "PMT (id: " << id.getValue() 
-                    << ") is used (in the CalibPmtChannel list) but has no T/Q pairs (size = (" 
-                    << (*it)->charge().size() << ", "
-                    << (*it)->time().size() << "!\n";
-        }
         
         if (JunoDetectorID::isCd(id)) {
             i = CdID::module(id);
@@ -27,20 +20,16 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
             i = WpID::module(id);
         }
         else {
-            LogError << "PMT of ID: " << id << " is not a CD nor WP PMT." << std::endl;
+            LogError << "PMT (id: " << id << ") is not a CD nor a WP PMT\n";
             return false;
         }
 
         if (i < 0 || std::distance(table_first, table_last) <= i) {
-            LogError << "PMT of ID: " << id << " is out of range. Index is " << i << ", while the range is " << std::distance(table_first, table_last) << "." << std::endl;
+            LogError << "PMT (id: " << id << ") is out of range. Index is " << i << ", while the range is " << std::distance(table_first, table_last) << '\n';
             return false;
         }
 
-        PmtTable::iterator it_table = table_first + i;
-        if (it_table->value != (*it)->pmtId()) {
-            LogWarn << "Previous value (" << it_table->value << ") is different from the new (" << (*it)->pmtId() << ")\n";
-        }
-        it_table->value = (*it)->pmtId();
+        PmtTable::iterator it_table = table_first + static_cast<std::ptrdiff_t>(i);
         it_table->used = true;
         it_table->q = (*it)->nPE();
         it_table->fht = (*it)->firstHitTime();
@@ -55,7 +44,7 @@ bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, CdGe
         Identifier id = Identifier(CdID::id(CdID::offset_cd_spmt(std::distance(first, it)), 0));
         PmtGeom* pmt = geom->getPmt(id);
         if (!pmt) {
-            LogError << "Failed to get PMT for CD of ID: " << id << '\n';
+            LogError << "Failed to get PMT (id: " << id << ") for CD\n";
             return false;
         }
         it->pmtid = id.getValue();
@@ -72,7 +61,7 @@ bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, CdGe
             it->type = Pmttype::_PMTINCH3;
         }
         else {
-            LogError << "PMT ID: " << id << " is not a 20-inch nor a 3-inch PMT\n";
+            LogError << "PMT (id: " << id << ") is not a 20-inch nor a 3-inch PMT\n";
             return false;
         }
     }
