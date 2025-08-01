@@ -3,10 +3,10 @@
 
 #include <list>
 
-#include "loader/RangeFiller.hpp"
-
 #include "Event/CalibTtChannel.h"
 #include "Geometry/ITTGeomSvc.hh"
+
+#include "loader/RangeFiller.hpp"
 
 class TtRangeFiller : public RangeFiller<TtGeom> {
 
