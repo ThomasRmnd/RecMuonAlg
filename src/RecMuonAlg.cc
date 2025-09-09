@@ -206,8 +206,6 @@ bool RecMuonAlg::execute() {
         }
     }
 
-    JM::EvtNavigator* nav = m_buf->curEvt();
-
     if (cd_used) {
         cd_hdr->setEvent(cd_evt);
         JM::addHeaderObject(nav, cd_hdr);
