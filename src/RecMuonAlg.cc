@@ -119,7 +119,7 @@ bool RecMuonAlg::initLoader() {
     return m_loader->initialize();
 }
 
-bool RecMuonAlg::initRecTool(){
+bool RecMuonAlg::initRecTool() {
     m_recTool = tool<IRecMuonTool>(m_recToolName);
     if (!m_recTool) {
         LogError << "Failed to retrieve reconstruction tool named " << m_recToolName << '\n';
@@ -132,6 +132,12 @@ bool RecMuonAlg::initRecTool(){
 
 bool RecMuonAlg::execute() {
     LogInfo << "---------- Processing event by RecMuonAlg: " << ++m_iEvt << " ----------\n";
+    JM::EvtNavigator* nav = m_buf->curEvt();
+    if (!nav) {
+        LogError << "No EvtNavigator in this event\n";
+        return false;
+    }
+    LogInfo << "TimeStamp: " << nav->TimeStamp() << '\n';
 
     if (!m_loader->load(m_buf)) return false;
 
