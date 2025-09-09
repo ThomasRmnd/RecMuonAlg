@@ -16,6 +16,7 @@ FILES
     
 DEPENDS
 
+    CalibEvent
     RecEvent
     Identifier
     GeometryLib
