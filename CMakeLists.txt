@@ -17,7 +17,6 @@ FILES
 DEPENDS
 
     RecEvent
-    CalibEvent
     Identifier
     GeometryLib
     EvtNavigator

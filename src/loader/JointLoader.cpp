@@ -74,14 +74,11 @@ bool JointLoader::load(JM::NavBuffer* buf) {
 DetectorType JointLoader::getDetectorType(JM::EvtNavigator* nav) {
     DetectorType type = DetectorType::UNKNOWN;
 
-    JM::CdLpmtCalibHeader* cdl_hdr = JM::getHeaderObject<JM::CdLpmtCalibHeader>(nav);
-    if (cdl_hdr && cdl_hdr->event()) type |= DetectorType::CD;
-    JM::CdSpmtCalibHeader* cds_hdr = JM::getHeaderObject<JM::CdSpmtCalibHeader>(nav);
-    if (cds_hdr && cds_hdr->event()) type |= DetectorType::CD;
-    JM::WpCalibHeader* wp_hdr = JM::getHeaderObject<JM::WpCalibHeader>(nav);
-    if (wp_hdr && wp_hdr->event()) type |= DetectorType::WP;
-    JM::TtCalibHeader* tt_hdr = JM::getHeaderObject<JM::TtCalibHeader>(nav);
-    if (tt_hdr && tt_hdr->event()) type |= DetectorType::TT;
+    JM::EvtNavigator::DetectorType evt_type = nav->getDetectorType();
+
+    if (evt_type == JM::EvtNavigator::DetectorType::CD) type |= DetectorType::CD;
+    if (evt_type == JM::EvtNavigator::DetectorType::WP) type |= DetectorType::WP;
+    if (evt_type == JM::EvtNavigator::DetectorType::TT) type |= DetectorType::TT;
 
     return type;
 }
