@@ -10,7 +10,7 @@ class JointLoader : public Loader {
 
 public:
 
-    JointLoader(const std::string& name, PmtTable* pmt_table, const std::pair<double, double>& time_window, const std::shared_ptr<RangeFiller<CdGeom>>& cd_loader, const std::shared_ptr<RangeFiller<WpGeom>>& wp_loader, const std::shared_ptr<RangeFiller<TtGeom>>& tt_loader, IRecGeomSvc* geom_svc);
+    JointLoader(const std::string& name);
 
     ~JointLoader() override = default;
 

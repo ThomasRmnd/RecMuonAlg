@@ -1,7 +1,7 @@
 #include "loader/JointLoader.hpp"
 
-#include <bitset>
-#include <numeric>
+#include "SniperKernel/SniperLog.h"
+#include "SniperKernel/ToolFactory.h"
 
 #include "Event/CdLpmtCalibHeader.h"
 #include "Event/CdSpmtCalibHeader.h"
@@ -10,14 +10,17 @@
 #include "EvtNavigator/EvtNavHelper.h"
 #include "SniperKernel/ToolFactory.h"
 
-JointLoader::JointLoader(const std::string& name, PmtTable* pmt_table, const std::pair<double, double>& time_window, const std::shared_ptr<RangeFiller<CdGeom>>& cd_loader, const std::shared_ptr<RangeFiller<WpGeom>>& wp_loader, const std::shared_ptr<RangeFiller<TtGeom>>& tt_loader, IRecGeomSvc* geom_svc) :
-    Loader{name, pmt_table, cd_loader, wp_loader, tt_loader, geom_svc},
-    m_time_window{time_window},
-    m_cur_ts{},
-    m_other_ts{},
+DECLARE_TOOL(JointLoader);
+
+JointLoader::JointLoader(const std::string& name) :
+    Loader{name},
+    m_cur_ts{0, 0},
+    m_other_ts{0, 0},
     m_cur_type{DetectorType::UNKNOWN},
     m_other_type{DetectorType::UNKNOWN}
-{}
+{
+    declProp("TimeWindow", m_time_window);
+}
 
 bool JointLoader::load(JM::NavBuffer* buf) {
     if (!buf) {

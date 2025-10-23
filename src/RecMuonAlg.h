@@ -41,44 +41,26 @@ public:
 
 private:
 
-    std::size_t m_iEvt;
+    std::size_t m_ievt;
     
     JM::NavBuffer* m_buf;
 
-    // Geometry
-
-    IRecGeomSvc* m_rgSvc;
-    ITTGeomSvc* m_ttgSvc;
-
     // Loader
 
-    std::unique_ptr<Loader> m_loader;
+    std::string m_loader_name;
+    Loader* m_loader;
 
     // Reconstruction tool
 
-    std::string m_recToolName; 
-    IRecMuonTool* m_recTool; 
+    std::string m_rec_tool_name; 
+    IRecMuonTool* m_rec_tool; 
 
     Params m_params; // set of parameters' key/value
-    PmtTable m_pmtTable;
-
-    // Properties
-
-    double m_sigmaPmt20inch;
-    double m_sigmaPmt3inch;
-    double m_sigmaPmtTt;
-
-    bool m_flagUse20inch;
-    bool m_flagUse3inch;
-    int m_chosenDetectors;
-
-    bool m_useJointLoader;
-    std::pair<double, double> m_loaderTimeWindow;
+    PmtTable m_pmt_table;
 
     // Methods
 
     bool initBufSvc(); 
-    bool initGeomSvc();
     bool initLoader();
     bool initRecTool();
 

@@ -1,6 +1,9 @@
 #include "loader/BasicLoader.hpp"
 
 #include "SniperKernel/SniperLog.h"
+#include "SniperKernel/ToolFactory.h"
+
+DECLARE_TOOL(BasicLoader);
 
 bool BasicLoader::load(JM::NavBuffer* buf) {
     if (!buf) {
@@ -8,10 +11,6 @@ bool BasicLoader::load(JM::NavBuffer* buf) {
         return false;
     }
     JM::EvtNavigator* nav = buf->curEvt();
-    if (!nav) {
-        LogError << "Current EvtNavigator is nullptr\n";
-        return false;
-    }
 
     unload();
     if (!loadNav(nav)) return false;
