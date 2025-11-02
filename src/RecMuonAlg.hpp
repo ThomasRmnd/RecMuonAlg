@@ -1,14 +1,14 @@
 /*=============================================================================
 #
-# Author: 			ZHANG Kun - zhangkun@ihep.ac.cn, Diru Wu - wudr@ihep.ac.cn
-# Last modified:	2025-08-01, RAYMOND Thomas - thomas.raymond@iphc.cnrs.fr
-# Filename:			RecMuonAlg.h
+# Author:           ZHANG Kun - zhangkun@ihep.ac.cn, Diru Wu - wudr@ihep.ac.cn
+# Last modified:    2025-08-01, RAYMOND Thomas - thomas.raymond@iphc.cnrs.fr
+# Filename:         RecMuonAlg.hpp
 # Description: 
 #
 =============================================================================*/
 
-#ifndef RECMUON_RECMUONALG_H_
-#define RECMUON_RECMUONALG_H_
+#ifndef RECMUON_RECMUONALG_HPP_
+#define RECMUON_RECMUONALG_HPP_
 
 #include <memory>
 #include <string>
@@ -45,25 +45,22 @@ private:
     
     JM::NavBuffer* m_buf;
 
-    // Loader
-
     std::string m_loader_name;
-    Loader* m_loader;
+    std::string m_cd_filler_name;
+    std::string m_wp_filler_name;
+    std::string m_tt_filler_name;
 
-    // Reconstruction tool
+    Loader* m_loader;
+    PmtTable m_pmt_table;
+    Params m_params; // set of parameters' key/value
 
     std::string m_rec_tool_name; 
-    IRecMuonTool* m_rec_tool; 
-
-    Params m_params; // set of parameters' key/value
-    PmtTable m_pmt_table;
-
-    // Methods
+    IRecMuonTool* m_rec_tool;
 
     bool initBufSvc(); 
-    bool initLoader();
+    bool initLoaderTool();
     bool initRecTool();
 
 };
 
-#endif // RECMUON_RECMUONALG_H_
+#endif // RECMUON_RECMUONALG_HPP_

@@ -6,7 +6,7 @@
 # Description: 
 =============================================================================*/
 
-#include "RecMuonAlg.h"
+#include "RecMuonAlg.hpp"
 
 #include "SniperKernel/AlgFactory.h"
 #include "SniperKernel/SniperLog.h"
@@ -22,13 +22,16 @@ RecMuonAlg::RecMuonAlg(const std::string& name) :
     AlgBase{name},
     m_ievt{0u}
 {
-    declProp("RecTool", m_rec_tool_name);
     declProp("Loader", m_loader_name);
+    declProp("CdFiller", m_cd_filler_name);
+    declProp("WpFiller", m_wp_filler_name);
+    declProp("TtFiller", m_tt_filler_name);
+    declProp("RecTool", m_rec_tool_name);
 }
 
 bool RecMuonAlg::initialize() {
     if (!initBufSvc()) return false;
-    if (!initLoader()) return false;
+    if (!initLoaderTool()) return false;
     if (!initRecTool()) return false;
 
     LogInfo  << objName() << " initialized successfully\n"; 
@@ -45,14 +48,18 @@ bool RecMuonAlg::initBufSvc() {
     return true; 
 }
 
-bool RecMuonAlg::initLoader() {
+bool RecMuonAlg::initLoaderTool() {
     m_loader = tool<Loader>(m_loader_name);
     if (!m_loader) {
-        LogError << "Failed to retrieve loader tool named " << m_loader_name << '\n';
+        LogError << "Failed to retrieve reconstruction tool named " << m_loader_name << '\n';
         return false;
     }
-    if (!m_loader->configure(&m_pmt_table)) return false;
+    RangeFiller<CdFillerTag>* cd_filler = tool<RangeFiller<CdFillerTag>>(m_cd_filler_name);
+    RangeFiller<WpFillerTag>* wp_filler = tool<RangeFiller<WpFillerTag>>(m_wp_filler_name);
+    RangeFiller<TtFillerTag>* tt_filler = tool<RangeFiller<TtFillerTag>>(m_tt_filler_name);
     
+    if (!m_loader->configure(&m_pmt_table, cd_filler, wp_filler, tt_filler)) return false;
+
     return m_loader->initialize();
 }
 
@@ -90,68 +97,75 @@ bool RecMuonAlg::execute() {
     LogInfo << "Number of PMTs in WP used: " << n_wp_used << '\n';
     LogInfo << "Number of PMTs in TT used: " << n_tt_used << '\n';
 
-    RecTrks* trks = new RecTrks();
-    if (!m_rec_tool->reconstruct(trks)) {
+    RecTrks trks;
+    if (!m_rec_tool->reconstruct(&trks)) {
         LogWarn << "Failed to execute the reconstruction tool\n";
         return true;
     }
 
-    if (!trks->size()) {
+    if (!trks.size()) {
         LogInfo << "No track reconstructed\n";
         return true;
     }
 
-    JM::CdTrackRecHeader* cd_hdr = new JM::CdTrackRecHeader();
-    JM::CdTrackRecEvt* cd_evt = new JM::CdTrackRecEvt();
-    JM::WpRecHeader* wp_hdr = new JM::WpRecHeader();
-    JM::WpRecEvt* wp_evt = new JM::WpRecEvt();
-    JM::TtRecHeader* tt_hdr = new JM::TtRecHeader();
-    JM::TtRecEvt* tt_evt = new JM::TtRecEvt();
+    JM::CdTrackRecEvt* cd_evt = nullptr;
+    JM::WpRecEvt* wp_evt = nullptr;
+    JM::TtRecEvt* tt_evt = nullptr;
     
-    TVector3 ipos, opos;
-    double itime, otime;
-    CLHEP::HepLorentzVector ilvec, olvec;
+    TVector3 ipos, fpos;
+    double itime, ftime;
+    CLHEP::HepLorentzVector ilvec, flvec;
+    double npe, quality;
 
     bool cd_used = (n_cd_used != 0ul);
     bool wp_used = (n_wp_used != 0ul);
     bool tt_used = (n_tt_used != 0ul);
-    for (int i = 0; i < trks->size(); ++i) {
-        ipos = trks->getStart(i);
-        opos = trks->getEnd(i);
-        itime = trks->getITime(i);
-        otime = trks->getOTime(i);
+    for (int k = 0; k < trks.size(); ++k) {
+        ipos = trks.getStart(k);
+        fpos = trks.getEnd(k);
+        itime = trks.getITime(k);
+        ftime = trks.getOTime(k);
+        npe = trks.getNPE(k);
+        quality = trks.getQuality(k);
+
         ilvec = CLHEP::HepLorentzVector(ipos.x(), ipos.y(), ipos.z(), itime);
-        olvec = CLHEP::HepLorentzVector(opos.x(), opos.y(), opos.z(), otime);
+        flvec = CLHEP::HepLorentzVector(fpos.x(), fpos.y(), fpos.z(), ftime);
 
         if (cd_used) {
-            JM::RecTrack* trk = new JM::RecTrack(ilvec, olvec);
-            trk->setQuality(trks->getQuality(i));
-            trk->setPESum(trks->getNPE(i));
+            cd_evt = new JM::CdTrackRecEvt();
+            JM::RecTrack* trk = new JM::RecTrack(ilvec, flvec);
+            trk->setQuality(quality);
+            trk->setPESum(npe);
             cd_evt->addTrack(trk);
         }
         if (wp_used) {
-            JM::RecTrack* trk = new JM::RecTrack(ilvec, olvec);
-            trk->setQuality(trks->getQuality(i));
-            trk->setPESum(trks->getNPE(i));
+            wp_evt = new JM::WpRecEvt();
+            JM::RecTrack* trk = new JM::RecTrack(ilvec, flvec);
+            trk->setQuality(quality);
+            trk->setPESum(npe);
             wp_evt->addTrack(trk);
         }
         if (tt_used) {
-          float* coeffs = new float[6];
-          tt_evt->addTrack(2, coeffs, trks->getQuality(i));
-          tt_evt->addPoint(ipos.x(), ipos.y(), ipos.z());
-          tt_evt->addPoint(opos.x(), opos.y(), opos.z());
+            tt_evt = new JM::TtRecEvt();
+            float* coeffs = new float[6];
+            tt_evt->addTrack(2, coeffs, quality);
+            tt_evt->addPoint(ipos.x(), ipos.y(), ipos.z());
+            tt_evt->addPoint(fpos.x(), fpos.y(), fpos.z());
         }
     }
 
     if (cd_used) {
+        JM::CdTrackRecHeader* cd_hdr = new JM::CdTrackRecHeader();
         cd_hdr->setEvent(cd_evt);
         JM::addHeaderObject(nav, cd_hdr);
     }
     if (wp_used) {
+        JM::WpRecHeader* wp_hdr = new JM::WpRecHeader();
         wp_hdr->setEvent(wp_evt);
         JM::addHeaderObject(nav, wp_hdr);
     }
     if (tt_used) {
+        JM::TtRecHeader* tt_hdr = new JM::TtRecHeader();
         tt_hdr->setEvent(tt_evt);
         JM::addHeaderObject(nav, tt_hdr);
     }

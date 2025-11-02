@@ -3,20 +3,26 @@
 
 #include "SniperKernel/ToolBase.h"
 
+#include "SniperKernel/SniperPtr.h"
+#include "SniperKernel/SniperLog.h"
+
 #include "EvtNavigator/NavBuffer.h"
-#include "Geometry/CdGeom.h"
-#include "Geometry/TtGeom.h"
-#include "Geometry/WpGeom.h"
 #include "RecTools/PmtProp.h"
+
+struct FillerTag {};
+
+struct CdFillerTag : public FillerTag {};
+struct WpFillerTag : public FillerTag {};
+struct TtFillerTag : public FillerTag {};
 
 /**
  * @class RangeFiller
- * @tparam GeomType The geometry type, which defines the detector type.
+ * @tparam _FillerTag The geometry tag, which defines the detector type.
  * 
  * @brief Base class used to manage a range of the PMT table. 
  * 
  * To correctly initialize this class:
- * 1. Set the geometry with `setGeom`.
+ * 1. Configure with `configure`.
  * 2. Get the number of PMTs with `size`.
  * 3. Set the range with `setRange`.
  * 4. Initialize with `initialize`.
@@ -24,8 +30,10 @@
  * 
  * It processes `EvtNavigator` to fill the range of PMT.
  */
-template <typename GeomType>
+template <typename _FillerTag>
 class RangeFiller : public ToolBase {
+
+    static_assert(std::is_base_of<FillerTag, _FillerTag>::value, "Tag must be derived from FillerTag");
 
 public:
 
@@ -34,16 +42,13 @@ public:
     virtual ~RangeFiller() = default;
 
     virtual bool initialize() override {
-        if (!initGeomSvc()) return false;
         if (!checkRange()) return false;
         if (!loadGeom()) return false;
         return true;
     }
-    
-    virtual bool finalize() override { return true; }
 
-    // Set the geometry.
-    void setGeom(GeomType* geom) { m_geom = geom; }
+    // Configure the RangeFiller. Example: retrieve the geometry, etc.
+    virtual bool configure() = 0;
     
     // Get the size of the PMT table. This method need to be called after setGeom.
     virtual std::size_t size() = 0;
@@ -62,15 +67,6 @@ protected:
     PmtTable::iterator m_first;
     PmtTable::iterator m_last;
     bool m_range_set = false;
-    GeomType* m_geom;
-
-    bool initGeomSvc() {
-        if (!m_geom) {
-            LogError << "Geom has not been set." << std::endl;
-            return false;
-        }
-        return true;
-    }
 
     bool checkRange() {
         if (!m_range_set) {
@@ -81,6 +77,16 @@ protected:
     }
 
     virtual bool loadGeom() = 0;
+
+    template<typename _Svc>
+    _Svc* getSvc(const char* name) {
+        return SniperPtr<_Svc>(getParent(), name).data();
+        SniperPtr<_Svc> svc(getParent(), name);
+        if (svc.invalid()) {
+            LogError << "Cannot retrieve " << name << '\n';
+        }
+        return svc.data();
+    }
 
 };
 

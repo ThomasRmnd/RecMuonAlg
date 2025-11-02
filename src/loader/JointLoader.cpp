@@ -3,12 +3,7 @@
 #include "SniperKernel/SniperLog.h"
 #include "SniperKernel/ToolFactory.h"
 
-#include "Event/CdLpmtCalibHeader.h"
-#include "Event/CdSpmtCalibHeader.h"
-#include "Event/TtCalibHeader.h"
-#include "Event/WpCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
-#include "SniperKernel/ToolFactory.h"
 
 DECLARE_TOOL(JointLoader);
 

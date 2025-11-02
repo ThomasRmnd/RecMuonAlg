@@ -18,11 +18,11 @@ DEPENDS
 
     CalibEvent
     RecEvent
-    Identifier
-    GeometryLib
-    EvtNavigator
-    
+
     BufferMemMgrLib
+    EvtNavigator
+    GeometryLib
+    Identifier
     RecTools
 
 )

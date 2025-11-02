@@ -4,19 +4,20 @@
 #include <list>
 
 #include "Event/CalibTtChannel.h"
+#include "Geometry/IRecGeomSvc.hh"
 #include "Geometry/ITTGeomSvc.hh"
 
 #include "loader/RangeFiller.hpp"
 
-class TtRangeFiller : public RangeFiller<TtGeom> {
+class TtRangeFiller : public RangeFiller<TtFillerTag> {
 
 public:
 
-    TtRangeFiller(const std::string& name, double res_tt, ITTGeomSvc* tt_geom);
+    TtRangeFiller(const std::string& name);
 
     ~TtRangeFiller() override = default;
 
-    bool initialize() override;
+    bool configure() override;
 
     std::size_t size() override;
 
@@ -25,9 +26,10 @@ public:
 protected:
 
     double m_res_tt;
-    ITTGeomSvc* m_tt_geom;
 
-    bool initTTGeomSvc();
+    IRecGeomSvc* m_rg_svc;
+    ITTGeomSvc* m_ttg_svc;
+
     bool loadGeom() override;
     bool loadCol(const std::list<JM::CalibTtChannel*>& clb_list);
 

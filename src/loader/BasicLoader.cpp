@@ -10,10 +10,8 @@ bool BasicLoader::load(JM::NavBuffer* buf) {
         LogError << "NavBuffer is nullptr\n";
         return false;
     }
-    JM::EvtNavigator* nav = buf->curEvt();
-
     unload();
-    if (!loadNav(nav)) return false;
+    if (!loadNav(buf->curEvt())) return false;
 
     return true;
 }

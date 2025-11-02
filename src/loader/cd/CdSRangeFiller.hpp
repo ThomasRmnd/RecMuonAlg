@@ -4,16 +4,19 @@
 #include <list>
 
 #include "Event/CalibPmtChannel.h"
+#include "Geometry/IRecGeomSvc.hh"
 
 #include "loader/RangeFiller.hpp"
 
-class CdSRangeFiller : public RangeFiller<CdGeom> {
+class CdSRangeFiller : public RangeFiller<CdFillerTag> {
 
 public:
 
-    CdSRangeFiller(const std::string& name, double res_3inch);
+    CdSRangeFiller(const std::string& name);
 
     ~CdSRangeFiller() override = default;
+
+    bool configure() override;
 
     std::size_t size() override;
 
@@ -22,6 +25,10 @@ public:
 protected:
 
     double m_res_3inch;
+
+    IRecGeomSvc* m_rg_svc;
+
+    unsigned int m_nb_lpmts;
     
     bool loadGeom() override;
     bool loadCol(const std::list<JM::CalibPmtChannel*>& clb_list);

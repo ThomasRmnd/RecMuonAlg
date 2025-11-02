@@ -4,16 +4,19 @@
 #include <list>
 
 #include "Event/CalibPmtChannel.h"
+#include "Geometry/IRecGeomSvc.hh"
 
 #include "loader/RangeFiller.hpp"
 
-class WpRangeFiller : public RangeFiller<WpGeom> {
+class WpRangeFiller : public RangeFiller<WpFillerTag> {
 
 public:
 
-    WpRangeFiller(const std::string& name, double res_wp);
+    WpRangeFiller(const std::string& name);
 
     ~WpRangeFiller() override = default;
+
+    bool configure() override;
 
     std::size_t size() override;
 
@@ -22,6 +25,8 @@ public:
 protected:
 
     double m_res_wp;
+
+    IRecGeomSvc* m_rg_svc;
 
     bool loadGeom() override;
     bool loadCol(const std::list<JM::CalibPmtChannel*>& clb_list);

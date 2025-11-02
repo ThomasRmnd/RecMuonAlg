@@ -1,38 +1,49 @@
 #include "loader/tt/TtRangeFiller.hpp"
 
+#include "SniperKernel/SniperLog.h"
+#include "SniperKernel/ToolFactory.h"
+
 #include "Event/TtCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
 #include "Identifier/TtID.h"
 #include "Identifier/JunoDetectorID.h"
 
-TtRangeFiller::TtRangeFiller(const std::string& name, double res_tt, ITTGeomSvc* tt_geom) :
-    RangeFiller<TtGeom>{name}, 
-    m_res_tt{res_tt}, 
-    m_tt_geom{tt_geom} 
-{}
+DECLARE_TOOL(TtRangeFiller);
 
-bool TtRangeFiller::initialize() {
-    if (!initTTGeomSvc()) return false;
-    return RangeFiller<TtGeom>::initialize();
+TtRangeFiller::TtRangeFiller(const std::string& name) :
+    RangeFiller<TtFillerTag>{name} 
+{
+    declProp("PmtTimeReso", m_res_tt = 2.0); // TODO: placeholder value, find the true one
 }
 
-bool TtRangeFiller::initTTGeomSvc() {
-    if (!m_tt_geom) {
-        LogError << "TTGeomSvc has not been set\n";
-        return false;
-    }
+bool TtRangeFiller::configure() {
+    m_rg_svc = getSvc<IRecGeomSvc>("RecGeomSvc");
+    if (!m_rg_svc) return false;
+
+    m_ttg_svc = getSvc<ITTGeomSvc>("TTGeomSvc");
+    if (!m_ttg_svc) return false;
+
     return true;
 }
 
 std::size_t TtRangeFiller::size() {
-    if (!m_geom) return 0ul;
-    return m_geom->getChannelNum();
+    if (!m_rg_svc || !m_rg_svc->getTtGeom()) return 0ul;
+    return m_rg_svc->getTtGeom()->getChannelNum();
 }
 
 bool TtRangeFiller::loadGeom() {
-    std::map<Identifier, PmtGeom*>::const_iterator itgeom = m_geom->cbegin();
+    if (!m_rg_svc) {
+        LogError << "RecGeomSvc is nullptr\n";
+        return false;
+    }
+    TtGeom* geom = m_rg_svc->getTtGeom();
+    if (!geom) {
+        LogError << "CdGeom is nullptr\n";
+        return false;
+    }
+    std::map<Identifier, PmtGeom*>::const_iterator itgeom = geom->cbegin();
     for (PmtTable::iterator it = m_first; it != m_last; ++it) {
-        if (itgeom == m_geom->cend()) {
+        if (itgeom == geom->cend()) {
             LogError << "Failed to get PmtGeom instance of index: " << std::distance(m_first, it) << '\n';
             return false;
         }
@@ -59,6 +70,15 @@ bool TtRangeFiller::fill(JM::EvtNavigator* nav) {
 }
 
 bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
+    if (!m_rg_svc) {
+        LogError << "RecGeomSvc is nullptr\n";
+        return false;
+    }
+    TtGeom* geom = m_rg_svc->getTtGeom();
+    if (!geom) {
+        LogError << "CdGeom is nullptr\n";
+        return false;
+    }
     PmtTable::iterator it = m_first;
     for (const JM::CalibTtChannel* pmt : clb_list) {
         Identifier id = TtID::id(pmt->pmtId());
@@ -71,9 +91,9 @@ bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
         it->q = pmt->nPE();
         it->fht = pmt->time();
         it->pos = TVector3(
-            m_tt_geom->getChannelPos(id, 0), 
-            m_tt_geom->getChannelPos(id, 1), 
-            m_geom->getChannel(id)->getCenter().Z()
+            m_ttg_svc->getChannelPos(id, 0), 
+            m_ttg_svc->getChannelPos(id, 1), 
+            geom->getChannel(id)->getCenter().Z()
         );
         ++it;
     }

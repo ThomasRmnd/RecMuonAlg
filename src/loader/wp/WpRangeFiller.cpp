@@ -1,25 +1,46 @@
 #include "loader/wp/WpRangeFiller.hpp"
 
+#include "SniperKernel/SniperLog.h"
+#include "SniperKernel/ToolFactory.h"
+
 #include "Event/WpCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
 #include "Identifier/WpID.h"
 
 #include "utils/LoadHelper.hpp"
 
-WpRangeFiller::WpRangeFiller(const std::string& name, double res_wp) : 
-    RangeFiller<WpGeom>{name}, 
-    m_res_wp{res_wp} 
-{}
+DECLARE_TOOL(WpRangeFiller);
+
+WpRangeFiller::WpRangeFiller(const std::string& name) : 
+    RangeFiller<WpFillerTag>{name}
+{
+    declProp("PmtTimeReso", m_res_wp = 8.0);
+}
+
+bool WpRangeFiller::configure() {
+    m_rg_svc = getSvc<IRecGeomSvc>("RecGeomSvc");
+    if (!m_rg_svc) return false;
+    return true;
+}
 
 std::size_t WpRangeFiller::size() {
-    if (!m_geom) return 0ul;
-    return m_geom->getPmtNum();
+    if (!m_rg_svc || !m_rg_svc->getWpGeom()) return 0ul;
+    return m_rg_svc->getWpGeom()->getPmtNum();
 }
 
 bool WpRangeFiller::loadGeom() {
+    if (!m_rg_svc) {
+        LogError << "RecGeomSvc is nullptr\n";
+        return false;
+    }
+    WpGeom* geom = m_rg_svc->getWpGeom();
+    if (!geom) {
+        LogError << "CdGeom is nullptr\n";
+        return false;
+    }
     for (PmtTable::iterator it = m_first; it != m_last; ++it) {
         Identifier id = Identifier(WpID::id(WpID::offset_WP_VPMT(std::distance(m_first, it)), 0));
-        PmtGeom* pmt = m_geom->getPmt(id);
+        PmtGeom* pmt = geom->getPmt(id);
         if (!pmt) {
             LogError << "Failed to get PMT for WP of ID: " << id << '\n';
             return false;

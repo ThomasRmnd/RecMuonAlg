@@ -1,24 +1,42 @@
 #include "loader/cd/CdRangeFiller.hpp"
 
+#include "SniperKernel/SniperLog.h"
+#include "SniperKernel/ToolFactory.h"
+
 #include "Event/CdLpmtCalibHeader.h"
 #include "Event/CdSpmtCalibHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
 
 #include "utils/LoadHelper.hpp"
 
-CdRangeFiller::CdRangeFiller(const std::string& name, double res_20inch, double res_3inch) :
-    RangeFiller<CdGeom>{name}, 
-    m_res_20inch{res_20inch}, 
-    m_res_3inch{res_3inch}
-{}
+DECLARE_TOOL(CdRangeFiller);
+
+CdRangeFiller::CdRangeFiller(const std::string& name) :
+    RangeFiller<CdFillerTag>{name}
+{
+    declProp("Pmt3inchTimeReso", m_res_3inch = 1.0);
+    declProp("Pmt20inchTimeReso", m_res_20inch = 8.0);
+}
+
+bool CdRangeFiller::configure() {
+    m_rg_svc = getSvc<IRecGeomSvc>("RecGeomSvc");
+    if (!m_rg_svc) return false;
+    m_pmt_svc = getSvc<IPMTParamSvc>("PMTParamSvc");
+    if (!m_pmt_svc) return false;
+    return true;
+}
 
 std::size_t CdRangeFiller::size() {
-    if (!m_geom) return 0ul;
-    return m_geom->getPmtNum();
+    if (!m_rg_svc || !m_rg_svc->getCdGeom()) return 0ul;
+    return m_rg_svc->getCdGeom()->getPmtNum();
 }
 
 bool CdRangeFiller::loadGeom() {
-    return details::loadCdGeom(m_first, m_last, m_geom, m_res_20inch, m_res_3inch);
+    if (!m_rg_svc) {
+        LogError << "RecGeomSvc is nullptr\n";
+        return false;
+    }
+    return details::loadCdGeom(m_first, m_last, m_rg_svc->getCdGeom(), m_res_20inch, m_res_3inch);
 }
 
 bool CdRangeFiller::fill(JM::EvtNavigator* nav) {
