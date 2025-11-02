@@ -1,25 +1,17 @@
 /*=============================================================================
 #
 # Author:           ZHANG Kun - zhangkun@ihep.ac.cn, Diru Wu - wudr@ihep.ac.cn
-# Last modified:    2025-08-01, RAYMOND Thomas - thomas.raymond@iphc.cnrs.fr
+# Last modified:    2025-11-02, RAYMOND Thomas - thomas.raymond@iphc.cnrs.fr
 # Filename:         RecMuonAlg.hpp
 # Description: 
-#
 =============================================================================*/
 
 #ifndef RECMUON_RECMUONALG_HPP_
 #define RECMUON_RECMUONALG_HPP_
 
-#include <memory>
-#include <string>
-#include <vector>
-
 #include "SniperKernel/AlgBase.h"
 
 #include "EvtNavigator/NavBuffer.h"
-#include "Geometry/IPMTParamSvc.h"
-#include "Geometry/IRecGeomSvc.hh"
-#include "Geometry/ITTGeomSvc.hh"
 #include "RecTools/IRecMuonTool.h"
 #include "RecTools/Params.h"
 #include "RecTools/PmtProp.h"
@@ -37,7 +29,6 @@ public:
     bool initialize() override;
     bool execute() override;
     bool finalize() override;
-
 
 private:
 
