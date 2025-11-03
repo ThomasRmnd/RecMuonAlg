@@ -1,8 +1,6 @@
 #ifndef RECMUONALG_LOADER_LOADER_HPP_
 #define RECMUONALG_LOADER_LOADER_HPP_
 
-#include <memory>
-
 #include "SniperKernel/ToolBase.h"
 
 #include "EvtNavigator/NavBuffer.h"

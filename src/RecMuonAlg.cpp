@@ -9,6 +9,8 @@
 
 #include "RecMuonAlg.hpp"
 
+#include <memory>
+
 #include "SniperKernel/AlgFactory.h"
 #include "SniperKernel/SniperLog.h"
 
@@ -87,7 +89,7 @@ bool RecMuonAlg::execute() {
     if (!m_loader->load(m_buf)) return false;
 
     std::size_t n_cd_used = 0ul, n_wp_used = 0ul, n_tt_used = 0ul;
-    for (PmtProp& pmt : m_pmt_table) {
+    for (const PmtProp& pmt : m_pmt_table) {
         if (!pmt.used) continue;
         if (pmt.loc == 1) ++n_cd_used;
         else if (pmt.loc == 2) ++n_wp_used;
@@ -109,65 +111,62 @@ bool RecMuonAlg::execute() {
         return true;
     }
 
-    JM::CdTrackRecEvt* cd_evt = nullptr;
-    JM::WpRecEvt* wp_evt = nullptr;
-    JM::TtRecEvt* tt_evt = nullptr;
+    bool cd_used = n_cd_used > 0ul;
+    bool wp_used = n_wp_used > 0ul;
+    bool tt_used = n_tt_used > 0ul;
+
+    std::unique_ptr<JM::CdTrackRecEvt> cd_evt( cd_used ? new JM::CdTrackRecEvt() : nullptr );
+    std::unique_ptr<JM::WpRecEvt> wp_evt( wp_used ? new JM::WpRecEvt() : nullptr );
+    std::unique_ptr<JM::TtRecEvt> tt_evt( tt_used ? new JM::TtRecEvt() : nullptr );
     
-    TVector3 ipos, fpos;
-    double itime, ftime;
-    CLHEP::HepLorentzVector ilvec, flvec;
-    double npe, quality;
-
-    bool cd_used = (n_cd_used != 0ul);
-    bool wp_used = (n_wp_used != 0ul);
-    bool tt_used = (n_tt_used != 0ul);
     for (int k = 0; k < trks.size(); ++k) {
-        ipos = trks.getStart(k);
-        fpos = trks.getEnd(k);
-        itime = trks.getITime(k);
-        ftime = trks.getOTime(k);
-        npe = trks.getNPE(k);
-        quality = trks.getQuality(k);
+        TVector3 ipos{trks.getStart(k)};
+        TVector3 fpos{trks.getEnd(k)};
+        TVector3 dir{(fpos - ipos).Unit()};
+        double itime = trks.getITime(k);
+        double ftime = trks.getOTime(k);
+        float npe = static_cast<float>(trks.getNPE(k));
+        float quality = static_cast<float>(trks.getQuality(k));
 
-        ilvec = CLHEP::HepLorentzVector(ipos.x(), ipos.y(), ipos.z(), itime);
-        flvec = CLHEP::HepLorentzVector(fpos.x(), fpos.y(), fpos.z(), ftime);
+        CLHEP::HepLorentzVector ilvec{ipos.x(), ipos.y(), ipos.z(), itime};
+        CLHEP::HepLorentzVector flvec{fpos.x(), fpos.y(), fpos.z(), ftime};
 
         if (cd_used) {
-            cd_evt = new JM::CdTrackRecEvt();
             JM::RecTrack* trk = new JM::RecTrack(ilvec, flvec);
             trk->setQuality(quality);
             trk->setPESum(npe);
             cd_evt->addTrack(trk);
         }
         if (wp_used) {
-            wp_evt = new JM::WpRecEvt();
             JM::RecTrack* trk = new JM::RecTrack(ilvec, flvec);
             trk->setQuality(quality);
             trk->setPESum(npe);
             wp_evt->addTrack(trk);
         }
         if (tt_used) {
-            tt_evt = new JM::TtRecEvt();
-            float* coeffs = new float[6];
+            float coeffs[6] = {
+                static_cast<float>(ipos.x()), static_cast<float>(ipos.y()), static_cast<float>(ipos.z()),
+                static_cast<float>(dir.x()), static_cast<float>(dir.y()), static_cast<float>(dir.z())
+            };
             tt_evt->addTrack(2, coeffs, quality);
-            tt_evt->addPoint(ipos.x(), ipos.y(), ipos.z());
-            tt_evt->addPoint(fpos.x(), fpos.y(), fpos.z());
+            tt_evt->addPoint(static_cast<float>(ipos.x()), static_cast<float>(ipos.y()), static_cast<float>(ipos.z()));
+            tt_evt->addPoint(static_cast<float>(fpos.x()), static_cast<float>(fpos.y()), static_cast<float>(fpos.z()));
         }
     }
 
     if (cd_used) {
         JM::CdTrackRecHeader* cd_hdr = new JM::CdTrackRecHeader();
-        cd_hdr->setEvent(cd_evt);
+        cd_hdr->setEvent(cd_evt.release());
         JM::addHeaderObject(nav, cd_hdr);
     }
     if (wp_used) {
         JM::WpRecHeader* wp_hdr = new JM::WpRecHeader();
-        wp_hdr->setEvent(wp_evt);
+        wp_hdr->setEvent(wp_evt.release());
         JM::addHeaderObject(nav, wp_hdr);
     }
     if (tt_used) {
         JM::TtRecHeader* tt_hdr = new JM::TtRecHeader();
-        tt_hdr->setEvent(tt_evt);
+        tt_hdr->setEvent(tt_evt.release());
         JM::addHeaderObject(nav, tt_hdr);
     }
 
