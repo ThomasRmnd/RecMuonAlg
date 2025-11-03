@@ -115,9 +115,9 @@ bool RecMuonAlg::execute() {
     bool wp_used = n_wp_used > 0ul;
     bool tt_used = n_tt_used > 0ul;
 
-    std::unique_ptr<JM::CdTrackRecEvt> cd_evt( cd_used ? new JM::CdTrackRecEvt() : nullptr );
-    std::unique_ptr<JM::WpRecEvt> wp_evt( wp_used ? new JM::WpRecEvt() : nullptr );
-    std::unique_ptr<JM::TtRecEvt> tt_evt( tt_used ? new JM::TtRecEvt() : nullptr );
+    JM::CdTrackRecEvt* cd_evt = cd_used ? new JM::CdTrackRecEvt() : nullptr;
+    JM::WpRecEvt* wp_evt = wp_used ? new JM::WpRecEvt() : nullptr;
+    JM::TtRecEvt* tt_evt = tt_used ? new JM::TtRecEvt() : nullptr;
     
     for (int k = 0; k < trks.size(); ++k) {
         TVector3 ipos{trks.getStart(k)};
@@ -156,17 +156,17 @@ bool RecMuonAlg::execute() {
 
     if (cd_used) {
         JM::CdTrackRecHeader* cd_hdr = new JM::CdTrackRecHeader();
-        cd_hdr->setEvent(cd_evt.release());
+        cd_hdr->setEvent(cd_evt);
         JM::addHeaderObject(nav, cd_hdr);
     }
     if (wp_used) {
         JM::WpRecHeader* wp_hdr = new JM::WpRecHeader();
-        wp_hdr->setEvent(wp_evt.release());
+        wp_hdr->setEvent(wp_evt);
         JM::addHeaderObject(nav, wp_hdr);
     }
     if (tt_used) {
         JM::TtRecHeader* tt_hdr = new JM::TtRecHeader();
-        tt_hdr->setEvent(tt_evt.release());
+        tt_hdr->setEvent(tt_evt);
         JM::addHeaderObject(nav, tt_hdr);
     }
 
