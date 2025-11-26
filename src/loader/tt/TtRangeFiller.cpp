@@ -41,6 +41,7 @@ bool TtRangeFiller::loadGeom() {
         LogError << "CdGeom is nullptr\n";
         return false;
     }
+    std::map<double, std::size_t> height2count;
     std::map<Identifier, PmtGeom*>::const_iterator itgeom = geom->cbegin();
     for (PmtTable::iterator it = m_first; it != m_last; ++it) {
         if (itgeom == geom->cend()) {
@@ -54,9 +55,13 @@ bool TtRangeFiller::loadGeom() {
         it->loc = 3;
         it->res = m_res_tt;
         it->type = Pmttype::_PMTTT;
-        std::cout << geom->getChannel(itgeom->first)->getCenter().Z() - m_ttg_svc->getChannelPos(itgeom->first, 2) << '\n';
+        ++(height2count[geom->getChannel(itgeom->first)->getCenter().Z() - m_ttg_svc->getChannelPos(itgeom->first, 2)]);
         ++itgeom;
     }
+    for (auto& [key, val] : height2count) {
+        std::cout << key << ": " << val << '\n';
+    }
+    std::cin.get();
     return true;
 }
 
