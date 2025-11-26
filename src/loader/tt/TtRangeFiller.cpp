@@ -54,6 +54,7 @@ bool TtRangeFiller::loadGeom() {
         it->loc = 3;
         it->res = m_res_tt;
         it->type = Pmttype::_PMTTT;
+        std::cout << geom->getChannel(itgeom->first)->getCenter().Z() - m_ttg_svc->getChannelPos(itgeom->first, 2) << '\n';
         ++itgeom;
     }
     return true;
@@ -70,15 +71,6 @@ bool TtRangeFiller::fill(JM::EvtNavigator* nav) {
 }
 
 bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
-    if (!m_rg_svc) {
-        LogError << "RecGeomSvc is nullptr\n";
-        return false;
-    }
-    TtGeom* geom = m_rg_svc->getTtGeom();
-    if (!geom) {
-        LogError << "CdGeom is nullptr\n";
-        return false;
-    }
     PmtTable::iterator it = m_first;
     for (const JM::CalibTtChannel* pmt : clb_list) {
         Identifier id = TtID::id(pmt->pmtId());
@@ -93,7 +85,7 @@ bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
         it->pos = TVector3(
             m_ttg_svc->getChannelPos(id, 0), 
             m_ttg_svc->getChannelPos(id, 1), 
-            geom->getChannel(id)->getCenter().Z()
+            m_ttg_svc->getChannelPos(id, 2)
         );
         ++it;
     }
