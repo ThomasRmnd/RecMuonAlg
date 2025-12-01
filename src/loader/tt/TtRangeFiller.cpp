@@ -14,54 +14,40 @@ TtRangeFiller::TtRangeFiller(const std::string& name) :
     RangeFiller<TtFillerTag>{name} 
 {
     declProp("PmtTimeReso", m_res_tt = 2.0); // TODO: placeholder value, find the true one
+    declProp("TTGeomFilename", m_filename = "data/Detector/Geometry/TopTracker/ChannelPosition.txt");
 }
 
 bool TtRangeFiller::configure() {
-    m_rg_svc = getSvc<IRecGeomSvc>("RecGeomSvc");
-    if (!m_rg_svc) return false;
-
-    m_ttg_svc = getSvc<ITTGeomSvc>("TTGeomSvc");
-    if (!m_ttg_svc) return false;
-
+    m_ttg_hlpr = std::make_unique<TTGeomHelper>(m_filename);
+    if (!m_ttg_hlpr || !m_ttg_hlpr->fill()) return false;
     return true;
 }
 
 std::size_t TtRangeFiller::size() {
-    if (!m_rg_svc || !m_rg_svc->getTtGeom()) return 0ul;
-    return m_rg_svc->getTtGeom()->getChannelNum();
+    return (m_ttg_hlpr ? m_ttg_hlpr->size() : 0ul);
 }
 
 bool TtRangeFiller::loadGeom() {
-    if (!m_rg_svc) {
-        LogError << "RecGeomSvc is nullptr\n";
+    if (!m_ttg_hlpr) {
+        LogError << "TTGeomSvc is nullptr\n";
         return false;
     }
-    TtGeom* geom = m_rg_svc->getTtGeom();
-    if (!geom) {
-        LogError << "CdGeom is nullptr\n";
-        return false;
-    }
-    std::map<double, std::size_t> height2count;
-    std::map<Identifier, PmtGeom*>::const_iterator itgeom = geom->cbegin();
+    TTGeomHelper::vector_type::const_iterator itgeom = m_ttg_hlpr->begin();
     for (PmtTable::iterator it = m_first; it != m_last; ++it) {
-        if (itgeom == geom->cend()) {
+        if (itgeom == m_ttg_hlpr->cend()) {
             LogError << "Failed to get PmtGeom instance of index: " << std::distance(m_first, it) << '\n';
             return false;
         }
         it->pmtid = itgeom->first;
         it->value = static_cast<int>(itgeom->first);
         it->used = false;
-        it->pos = itgeom->second->getCenter();
+        it->pos = itgeom->second;
         it->loc = 3;
         it->res = m_res_tt;
         it->type = Pmttype::_PMTTT;
-        ++(height2count[geom->getChannel(itgeom->first)->getCenter().Z() - m_ttg_svc->getChannelPos(itgeom->first, 2)]);
         ++itgeom;
     }
-    for (auto& [key, val] : height2count) {
-        std::cout << key << ": " << val << '\n';
-    }
-    std::cin.get();
+    m_ttg_hlpr->clear_position();
     return true;
 }
 
@@ -76,23 +62,20 @@ bool TtRangeFiller::fill(JM::EvtNavigator* nav) {
 }
 
 bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
-    PmtTable::iterator it = m_first;
+    if (!m_ttg_hlpr) {
+        LogError << "TTGeomSvc is nullptr\n";
+        return false;
+    }
     for (const JM::CalibTtChannel* pmt : clb_list) {
         Identifier id = TtID::id(pmt->pmtId());
-        if (std::distance(m_first, m_last) <= std::distance(m_first, it)) {
-            LogError << "Mismatch between data and geometry, ID: " << id << ", index: " << std::distance(m_first, it) << '\n';
+        std::ptrdiff_t i = m_ttg_hlpr->index(id);
+        if (i < 0 || std::distance(m_first, m_last) <= i) {
+            LogError << "Mismatch between data and geometry, ID: " << id << ", index: " << i << '\n';
         }
-        it->pmtid = pmt->pmtId();
-        it->value = static_cast<int>(pmt->pmtId());
-        it->used = true;
-        it->q = pmt->nPE();
-        it->fht = pmt->time();
-        it->pos = TVector3(
-            m_ttg_svc->getChannelPos(id, 0), 
-            m_ttg_svc->getChannelPos(id, 1), 
-            m_ttg_svc->getChannelPos(id, 2)
-        );
-        ++it;
+        PmtTable::iterator it_table = m_first + i;
+        it_table->used = true;
+        it_table->q = pmt->nPE();
+        it_table->fht = pmt->time();
     }
     return true;
 }

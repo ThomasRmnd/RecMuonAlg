@@ -2,12 +2,12 @@
 #define RECMUONALG_LOADER_TT_TTRANGEFILLER_HPP_
 
 #include <list>
+#include <memory>
 
 #include "Event/CalibTtChannel.h"
-#include "Geometry/IRecGeomSvc.hh"
-#include "Geometry/ITTGeomSvc.hh"
 
 #include "loader/RangeFiller.hpp"
+#include "utils/TTGeomHelper.hpp"
 
 class TtRangeFiller : public RangeFiller<TtFillerTag> {
 
@@ -27,8 +27,8 @@ protected:
 
     double m_res_tt;
 
-    IRecGeomSvc* m_rg_svc;
-    ITTGeomSvc* m_ttg_svc;
+    std::string m_filename;
+    std::unique_ptr<TTGeomHelper> m_ttg_hlpr;
 
     bool loadGeom() override;
     bool loadCol(const std::list<JM::CalibTtChannel*>& clb_list);

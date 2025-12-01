@@ -13,6 +13,7 @@ FILES
     src/loader/tt/TtRangeFiller.cpp
     src/loader/wp/WpRangeFiller.cpp
     src/utils/LoadHelper.cpp
+    src/utils/TTGeomHelper.cpp
     
 DEPENDS
 

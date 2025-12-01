@@ -4,7 +4,7 @@
 #include <list>
 
 #include "Event/CalibPmtChannel.h"
-#include "Geometry/IRecGeomSvc.hh"
+#include "Geometry/IPMTParamSvc.h"
 
 #include "loader/RangeFiller.hpp"
 
@@ -26,7 +26,7 @@ protected:
 
     double m_res_wp;
 
-    IRecGeomSvc* m_rg_svc;
+    IPMTParamSvc* m_pmt_svc;
 
     bool loadGeom() override;
     bool loadCol(const std::list<JM::CalibPmtChannel*>& clb_list);

@@ -70,7 +70,7 @@ protected:
 
     bool checkRange() {
         if (!m_range_set) {
-            LogError << "Range has not been set." << std::endl;
+            LogError << "Range has not been set\n";
             return false;
         }
         return true;

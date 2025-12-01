@@ -16,42 +16,37 @@ CdSRangeFiller::CdSRangeFiller(const std::string& name) :
 }
 
 bool CdSRangeFiller::configure() {
-    m_rg_svc = getSvc<IRecGeomSvc>("RecGeomSvc");
-    if (!m_rg_svc) return false;
+    m_pmt_svc = getSvc<IPMTParamSvc>("PMTParamSvc");
+    if (!m_pmt_svc) return false;
     return true;
 }
 
 std::size_t CdSRangeFiller::size() {
-    if (!m_rg_svc || !m_rg_svc->getCdGeom()) return 0ul;
-    return m_rg_svc->getCdGeom()->findPmt3inchNum();
+    return (m_pmt_svc ? m_pmt_svc->get_NTotal_CD_SPMT() : 0ul);
 }
 
 bool CdSRangeFiller::loadGeom() {
-    if (!m_rg_svc) {
-        LogError << "RecGeomSvc is nullptr\n";
+    if (!m_pmt_svc) {
+        LogError << "PMTParamSvc is nullptr\n";
         return false;
     }
-    CdGeom* geom = m_rg_svc->getCdGeom();
-    if (!geom) {
-        LogError << "CdGeom is nullptr\n";
-        return false;
-    }
-    m_nb_lpmts = geom->findPmt20inchNum();
+    m_nb_lpmts = m_pmt_svc->get_NTotal_CD_LPMT();
     for (PmtTable::iterator it = m_first; it != m_last; ++it) {
-        Identifier id = Identifier(CdID::id(CdID::offset_cd_spmt(m_nb_lpmts + std::distance(m_first, it)), 0));
+        int idx = CdID::offset_cd_spmt(m_nb_lpmts + std::distance(m_first, it));
+        Identifier id = Identifier(CdID::id(idx, 0));
         if (!CdID::is3inch(id)) {
             LogError << "PMT (id: " << id << ") is not a 3-inch PMT\n";
-            return false;
-        }
-        PmtGeom* pmt = geom->getPmt(id);
-        if (!pmt) {
-            LogError << "Failed to get PMT (id: " << id << ") for CD\n";
             return false;
         }
         it->pmtid = id.getValue();
         it->value = id.getValue();
         it->used = false;
-        it->pos = pmt->getCenter();
+        TVector3 pos(m_pmt_svc->getPMTX(idx), m_pmt_svc->getPMTY(idx), m_pmt_svc->getPMTZ(idx));
+        if (pos == TVector3(0.0, 0.0, 0.0)) {
+            LogError << "Cannot retrieve the position of the PMT " << id << '\n';
+            return false;
+        }
+        it->pos = pos;
         it->loc = 1;
         it->res = m_res_3inch;
         it->type = Pmttype::_PMTINCH3;
@@ -70,15 +65,6 @@ bool CdSRangeFiller::fill(JM::EvtNavigator* nav) {
 }
 
 bool CdSRangeFiller::loadCol(const std::list<JM::CalibPmtChannel*>& clb_list) {
-    if (!m_rg_svc) {
-        LogError << "RecGeomSvc is nullptr\n";
-        return false;
-    }
-    CdGeom* geom = m_rg_svc->getCdGeom();
-    if (!geom) {
-        LogError << "CdGeom is nullptr\n";
-        return false;
-    }
     for (std::list<JM::CalibPmtChannel*>::const_iterator it = clb_list.begin(); it != clb_list.end(); ++it) {
         Identifier id = Identifier((*it)->pmtId());
         int i = CdID::module(id) - m_nb_lpmts;

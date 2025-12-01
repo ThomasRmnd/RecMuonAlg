@@ -39,18 +39,19 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
     return true;
 }
 
-bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, CdGeom* geom, double res_20inch, double res_3inch) {
+bool details::loadCdGeom(PmtTable::iterator first, PmtTable::iterator last, IPMTParamSvc* pmt_svc, double res_20inch, double res_3inch) {
     for (PmtTable::iterator it = first; it != last; ++it) {
-        Identifier id = Identifier(CdID::id(CdID::offset_cd_spmt(std::distance(first, it)), 0));
-        PmtGeom* pmt = geom->getPmt(id);
-        if (!pmt) {
-            LogError << "Failed to get PMT (id: " << id << ") for CD\n";
-            return false;
-        }
+        int idx = CdID::offset_cd_spmt(std::distance(first, it));
+        Identifier id = Identifier(CdID::id(idx, 0));
         it->pmtid = id.getValue();
         it->value = id.getValue();
         it->used = false;
-        it->pos = pmt->getCenter();
+        TVector3 pos(pmt_svc->getPMTX(idx), pmt_svc->getPMTY(idx), pmt_svc->getPMTZ(idx));
+        if (pos == TVector3(0.0, 0.0, 0.0)) {
+            LogError << "Cannot retrieve the position of the PMT " << id << '\n';
+            return false;
+        }
+        it->pos = pos;
         it->loc = 1;
         if (CdID::is20inch(id)) {
             it->res = res_20inch;

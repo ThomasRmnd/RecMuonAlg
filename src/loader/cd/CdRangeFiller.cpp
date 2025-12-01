@@ -19,24 +19,21 @@ CdRangeFiller::CdRangeFiller(const std::string& name) :
 }
 
 bool CdRangeFiller::configure() {
-    m_rg_svc = getSvc<IRecGeomSvc>("RecGeomSvc");
-    if (!m_rg_svc) return false;
     m_pmt_svc = getSvc<IPMTParamSvc>("PMTParamSvc");
     if (!m_pmt_svc) return false;
     return true;
 }
 
 std::size_t CdRangeFiller::size() {
-    if (!m_rg_svc || !m_rg_svc->getCdGeom()) return 0ul;
-    return m_rg_svc->getCdGeom()->getPmtNum();
+    return (m_pmt_svc ? m_pmt_svc->get_NTotal_CD_LPMT() + m_pmt_svc->get_NTotal_CD_SPMT() : 0ul);
 }
 
 bool CdRangeFiller::loadGeom() {
-    if (!m_rg_svc) {
-        LogError << "RecGeomSvc is nullptr\n";
+    if (!m_pmt_svc) {
+        LogError << "PMTParamSvc is nullptr\n";
         return false;
     }
-    return details::loadCdGeom(m_first, m_last, m_rg_svc->getCdGeom(), m_res_20inch, m_res_3inch);
+    return details::loadCdGeom(m_first, m_last, m_pmt_svc, m_res_20inch, m_res_3inch);
 }
 
 bool CdRangeFiller::fill(JM::EvtNavigator* nav) {

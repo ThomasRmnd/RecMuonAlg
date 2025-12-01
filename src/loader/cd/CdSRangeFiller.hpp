@@ -4,7 +4,7 @@
 #include <list>
 
 #include "Event/CalibPmtChannel.h"
-#include "Geometry/IRecGeomSvc.hh"
+#include "Geometry/IPMTParamSvc.h"
 
 #include "loader/RangeFiller.hpp"
 
@@ -26,7 +26,7 @@ protected:
 
     double m_res_3inch;
 
-    IRecGeomSvc* m_rg_svc;
+    IPMTParamSvc* m_pmt_svc;
 
     unsigned int m_nb_lpmts;
     

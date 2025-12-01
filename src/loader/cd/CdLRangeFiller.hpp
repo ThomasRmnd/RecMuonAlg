@@ -5,7 +5,6 @@
 
 #include "Event/CalibPmtChannel.h"
 #include "Geometry/IPMTParamSvc.h"
-#include "Geometry/IRecGeomSvc.hh"
 
 #include "loader/RangeFiller.hpp"
 
@@ -27,7 +26,6 @@ protected:
 
     double m_res_20inch;
 
-    IRecGeomSvc* m_rg_svc;
     IPMTParamSvc* m_pmt_svc;
 
     bool loadGeom() override;
