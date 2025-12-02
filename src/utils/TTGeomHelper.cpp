@@ -14,6 +14,8 @@ TTGeomHelper::TTGeomHelper(const std::string& filename) :
 bool TTGeomHelper::fill() {
     m_pos.clear();
     m_id2idx.clear();
+    m_pos.reserve(3 * 7 * 3 * 16 * 64);
+    m_id2idx.reserve(3 * 7 * 3 * 16 * 64);
     std::string filename = JUNO::Path::resolve(m_filename);
     std::ifstream in(filename);
     if (!in.is_open()) {

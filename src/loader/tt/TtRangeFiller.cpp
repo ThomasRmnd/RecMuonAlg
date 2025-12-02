@@ -29,7 +29,7 @@ std::size_t TtRangeFiller::size() {
 
 bool TtRangeFiller::loadGeom() {
     if (!m_ttg_hlpr) {
-        LogError << "TTGeomSvc is nullptr\n";
+        LogError << "TTGeomHelper is nullptr\n";
         return false;
     }
     TTGeomHelper::vector_type::const_iterator itgeom = m_ttg_hlpr->begin();
@@ -63,7 +63,7 @@ bool TtRangeFiller::fill(JM::EvtNavigator* nav) {
 
 bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
     if (!m_ttg_hlpr) {
-        LogError << "TTGeomSvc is nullptr\n";
+        LogError << "TTGeomHelper is nullptr\n";
         return false;
     }
     for (const JM::CalibTtChannel* pmt : clb_list) {
