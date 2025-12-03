@@ -108,7 +108,6 @@ LoadingResult Loader::loadNav(JM::EvtNavigator* nav) {
     return res;
 }
 
-
 void Loader::unload() {
     for (PmtProp& pmt : *m_pmt_table) {
         pmt.used = false;

@@ -1,14 +1,14 @@
 /*=============================================================================
 #
 # Author:           ZHANG Kun - zhangkun@ihep.ac.cn, Diru Wu - wudr@ihep.ac.cn
-# Last modified:    2025-11-02, RAYMOND Thomas - thomas.raymond@iphc.cnrs.fr
-# Filename:         RecMuonAlg.hpp
+# Last modified:    2025-12-03, RAYMOND Thomas - thomas.raymond@iphc.cnrs.fr
+# Filename:         RecMuonAlg.h
 # Description: 
 # 
 =============================================================================*/
 
-#ifndef RECMUON_RECMUONALG_HPP_
-#define RECMUON_RECMUONALG_HPP_
+#ifndef RECMUON_RECMUONALG_H_
+#define RECMUON_RECMUONALG_H_
 
 #include "SniperKernel/AlgBase.h"
 
@@ -55,4 +55,4 @@ private:
 
 };
 
-#endif // RECMUON_RECMUONALG_HPP_
+#endif // RECMUON_RECMUONALG_H_

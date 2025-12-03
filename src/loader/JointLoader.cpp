@@ -38,10 +38,7 @@ LoadingResult JointLoader::load(JM::NavBuffer* buf) {
     }
 
     LoadingResult res = loadNav(nav);
-    if (!res.ok) {
-        res.ok = false;
-        return res;
-    }
+    if (!res.ok) return res;
 
     for (JM::NavBuffer::Iterator it = buf->begin(); it != buf->end(); ++it) {
         if (it == buf->current()) continue;
