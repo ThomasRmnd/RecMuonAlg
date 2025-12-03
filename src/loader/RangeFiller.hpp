@@ -15,6 +15,13 @@ struct CdFillerTag : public FillerTag {};
 struct WpFillerTag : public FillerTag {};
 struct TtFillerTag : public FillerTag {};
 
+struct FillingResult {
+
+    bool ok = true; // Loaded with no errors
+    std::size_t count = 0ul; // Number of PMTs loaded
+
+};
+
 /**
  * @class RangeFiller
  * @tparam _FillerTag The geometry tag, which defines the detector type.
@@ -60,7 +67,7 @@ public:
         m_range_set = true;
     }
 
-    virtual bool fill(JM::EvtNavigator* nav) = 0;
+    virtual FillingResult fill(JM::EvtNavigator* nav) = 0;
 
 protected:
 

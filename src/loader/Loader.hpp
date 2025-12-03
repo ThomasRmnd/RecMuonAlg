@@ -8,6 +8,15 @@
 
 #include "loader/RangeFiller.hpp"
 
+struct LoadingResult {
+
+    bool ok = true;
+    std::size_t cd_count = 0ul;
+    std::size_t wp_count = 0ul;
+    std::size_t tt_count = 0ul;
+
+};
+
 /**
  * @class Loader
  * 
@@ -35,7 +44,7 @@ public:
     bool initialize() override;
     bool finalize() override;
 
-    virtual bool load(JM::NavBuffer* buf) = 0;
+    virtual LoadingResult load(JM::NavBuffer* buf) = 0;
 
 protected:
 
@@ -49,7 +58,7 @@ protected:
     PmtTable::iterator m_wp_it;
     PmtTable::iterator m_tt_it;
 
-    bool loadNav(JM::EvtNavigator* nav);
+    LoadingResult loadNav(JM::EvtNavigator* nav);
     void unload();
 
 };

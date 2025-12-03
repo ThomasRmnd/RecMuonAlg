@@ -5,13 +5,11 @@
 
 DECLARE_TOOL(BasicLoader);
 
-bool BasicLoader::load(JM::NavBuffer* buf) {
+LoadingResult BasicLoader::load(JM::NavBuffer* buf) {
     if (!buf) {
         LogError << "NavBuffer is nullptr\n";
-        return false;
+        return {false, 0ul, 0ul, 0ul};
     }
     unload();
-    if (!loadNav(buf->curEvt())) return false;
-
-    return true;
+    return loadNav(buf->curEvt());
 }

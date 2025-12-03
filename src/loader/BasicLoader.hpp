@@ -11,7 +11,7 @@ public:
 
     ~BasicLoader() override = default;
 
-    bool load(JM::NavBuffer* buf) override;
+    LoadingResult load(JM::NavBuffer* buf) override;
 
 };
 

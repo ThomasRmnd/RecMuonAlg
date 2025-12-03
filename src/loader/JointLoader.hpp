@@ -14,7 +14,7 @@ public:
 
     ~JointLoader() override = default;
 
-    bool load(JM::NavBuffer* buf) override;
+    LoadingResult load(JM::NavBuffer* buf) override;
 
 protected:
 

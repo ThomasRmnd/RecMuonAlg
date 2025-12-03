@@ -21,7 +21,7 @@ public:
 
     std::size_t size() override;
 
-    bool fill(JM::EvtNavigator* nav) override;
+    FillingResult fill(JM::EvtNavigator* nav) override;
 
 protected:
 

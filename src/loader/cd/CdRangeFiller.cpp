@@ -36,20 +36,23 @@ bool CdRangeFiller::loadGeom() {
     return details::loadCdGeom(m_first, m_last, m_pmt_svc, m_res_20inch, m_res_3inch);
 }
 
-bool CdRangeFiller::fill(JM::EvtNavigator* nav) {
+FillingResult CdRangeFiller::fill(JM::EvtNavigator* nav) {
+    std::size_t count = 0ul;
     JM::CdLpmtCalibHeader* cdl_hdr = JM::getHeaderObject<JM::CdLpmtCalibHeader>(nav);
     if (cdl_hdr && cdl_hdr->event()) {
         const std::list<JM::CalibPmtChannel*>& clb_list = cdl_hdr->event()->calibPMTCol();
+        count += clb_list.size();
         LogInfo << "Loading " << clb_list.size() << " 20-inch PMTs for CD\n";
-        if (!loadCol(clb_list)) return false;
+        if (!loadCol(clb_list)) return {false, 0ul};
     }
     JM::CdSpmtCalibHeader* cds_hdr = JM::getHeaderObject<JM::CdSpmtCalibHeader>(nav);
     if (cds_hdr && cds_hdr->event()) {
         const std::list<JM::CalibPmtChannel*>& clb_list = cds_hdr->event()->calibPMTCol();
+        count += clb_list.size();
         LogInfo << "Loading " << clb_list.size() << " 3-inch PMTs for CD\n";
-        if (!loadCol(clb_list)) return false;
+        if (!loadCol(clb_list)) return {false, 0ul};
     }
-    return true;
+    return {true, count};
 }
 
 bool CdRangeFiller::loadCol(const std::list<JM::CalibPmtChannel*>& clb_list) {

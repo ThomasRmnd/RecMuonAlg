@@ -78,16 +78,36 @@ bool Loader::finalize() {
     return true;
 }
 
-bool Loader::loadNav(JM::EvtNavigator* nav) {
+LoadingResult Loader::loadNav(JM::EvtNavigator* nav) {
     if (!nav) {
         LogError << "EvtNavigator is nullptr\n";
-        return false;
+        return {false, 0, 0, 0};
     }
-    if (m_cd_filler && !m_cd_filler->fill(nav)) return false;
-    if (m_wp_filler && !m_wp_filler->fill(nav)) return false;
-    if (m_tt_filler && !m_tt_filler->fill(nav)) return false;
-    return true;
+
+    LoadingResult res;
+
+    if (m_cd_filler) {
+        FillingResult cd = m_cd_filler->fill(nav);
+        res.ok = cd.ok;
+        res.cd_count = cd.count;
+        if (!res.ok) return res;
+    }
+    if (m_wp_filler) {
+        FillingResult wp = m_wp_filler->fill(nav);
+        res.ok = wp.ok;
+        res.wp_count = wp.count;
+        if (!res.ok) return res;
+    }
+    if (m_tt_filler) {
+        FillingResult tt = m_tt_filler->fill(nav);
+        res.ok = tt.ok;
+        res.tt_count = tt.count;
+        if (!res.ok) return res;
+    }
+
+    return res;
 }
+
 
 void Loader::unload() {
     for (PmtProp& pmt : *m_pmt_table) {

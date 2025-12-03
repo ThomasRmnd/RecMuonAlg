@@ -86,19 +86,12 @@ bool RecMuonAlg::execute() {
     }
     LogInfo << "TimeStamp: " << nav->TimeStamp() << '\n';
 
-    if (!m_loader->load(m_buf)) return false;
+    LoadingResult res = m_loader->load(m_buf);
+    if (!res.ok) return false;
 
-    std::size_t n_cd_used = 0ul, n_wp_used = 0ul, n_tt_used = 0ul;
-    for (const PmtProp& pmt : m_pmt_table) {
-        if (!pmt.used) continue;
-        if (pmt.loc == 1) ++n_cd_used;
-        else if (pmt.loc == 2) ++n_wp_used;
-        else if (pmt.loc == 3) ++n_tt_used;
-    }
-
-    LogInfo << "Number of PMTs in CD used: " << n_cd_used << '\n';
-    LogInfo << "Number of PMTs in WP used: " << n_wp_used << '\n';
-    LogInfo << "Number of PMTs in TT used: " << n_tt_used << '\n';
+    LogInfo << "Number of PMTs in CD used: " << res.cd_count << '\n';
+    LogInfo << "Number of PMTs in WP used: " << res.wp_count << '\n';
+    LogInfo << "Number of PMTs in TT used: " << res.tt_count << '\n';
 
     RecTrks trks;
     if (!m_rec_tool->reconstruct(&trks)) {
@@ -111,9 +104,9 @@ bool RecMuonAlg::execute() {
         return true;
     }
 
-    bool cd_used = n_cd_used > 0ul;
-    bool wp_used = n_wp_used > 0ul;
-    bool tt_used = n_tt_used > 0ul;
+    bool cd_used = res.cd_count > 0ul;
+    bool wp_used = res.wp_count > 0ul;
+    bool tt_used = res.tt_count > 0ul;
 
     JM::CdTrackRecEvt* cd_evt = cd_used ? new JM::CdTrackRecEvt() : nullptr;
     JM::WpRecEvt* wp_evt = wp_used ? new JM::WpRecEvt() : nullptr;

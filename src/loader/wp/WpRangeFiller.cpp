@@ -51,14 +51,16 @@ bool WpRangeFiller::loadGeom() {
     return true;
 }
 
-bool WpRangeFiller::fill(JM::EvtNavigator* nav) {
+FillingResult WpRangeFiller::fill(JM::EvtNavigator* nav) {
+    std::size_t count = 0ul;
     JM::WpCalibHeader* wp_hdr = JM::getHeaderObject<JM::WpCalibHeader>(nav);
     if (wp_hdr && wp_hdr->event()) {
         const std::list<JM::CalibPmtChannel*>& clb_list = wp_hdr->event()->calibPMTCol();
+        count += clb_list.size();
         LogInfo << "Loading " << clb_list.size() << " WP PMTs\n";
-        if (!loadCol(clb_list)) return false;
+        if (!loadCol(clb_list)) return {false, 0ul};
     }
-    return true;
+    return {true, count};
 }
 
 bool WpRangeFiller::loadCol(const std::list<JM::CalibPmtChannel*>& clb_list) {

@@ -54,14 +54,16 @@ bool CdSRangeFiller::loadGeom() {
     return true;
 }
 
-bool CdSRangeFiller::fill(JM::EvtNavigator* nav) {
+FillingResult CdSRangeFiller::fill(JM::EvtNavigator* nav) {
+    std::size_t count = 0ul;
     JM::CdSpmtCalibHeader* cds_hdr = JM::getHeaderObject<JM::CdSpmtCalibHeader>(nav);
     if (cds_hdr && cds_hdr->event()) {
         const std::list<JM::CalibPmtChannel*>& clb_list = cds_hdr->event()->calibPMTCol();
+        count += clb_list.size();
         LogInfo << "Loading " << clb_list.size() << " 3-inch PMTs for CD\n";
-        if (!loadCol(clb_list)) return false;
+        if (!loadCol(clb_list)) return {false, 0ul};
     }
-    return true;
+    return {true, count};
 }
 
 bool CdSRangeFiller::loadCol(const std::list<JM::CalibPmtChannel*>& clb_list) {

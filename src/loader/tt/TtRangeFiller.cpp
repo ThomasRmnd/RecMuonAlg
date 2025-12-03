@@ -51,14 +51,16 @@ bool TtRangeFiller::loadGeom() {
     return true;
 }
 
-bool TtRangeFiller::fill(JM::EvtNavigator* nav) {
+FillingResult TtRangeFiller::fill(JM::EvtNavigator* nav) {
+    std::size_t count = 0ul;
     JM::TtCalibHeader* tt_hdr = JM::getHeaderObject<JM::TtCalibHeader>(nav);
     if (tt_hdr && tt_hdr->event()) {
         const std::list<JM::CalibTtChannel*>& clb_list = tt_hdr->event()->calibTtCol();
+        count += clb_list.size();
         LogInfo << "Loading " << clb_list.size() << " TT PMTs\n";
-        if (!loadCol(clb_list)) return false;
+        if (!loadCol(clb_list)) return {false, 0ul};
     }
-    return true;
+    return {true, count};
 }
 
 bool TtRangeFiller::loadCol(const std::list<JM::CalibTtChannel*>& clb_list) {
