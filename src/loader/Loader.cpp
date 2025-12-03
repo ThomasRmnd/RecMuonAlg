@@ -54,7 +54,7 @@ bool Loader::initialize() {
                 ", cd_it = " << &(*m_cd_it) << 
                 ", wp_it = " << &(*m_wp_it) << 
                 ", tt_it = " << &(*m_tt_it) << 
-                ", table.end = " << &(*(m_pmt_table->end())) << std::endl;
+                ", table.end = " << &(*(m_pmt_table->end())) << '\n';
 
     if (m_cd_filler) {
         m_cd_filler->setRange(m_cd_it, m_wp_it);

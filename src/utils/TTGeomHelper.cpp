@@ -34,11 +34,11 @@ bool TTGeomHelper::fill() {
             m_id2idx[id] = idx;
         } 
         else {
-            LogWarn << "Skipping malformed line: " << line << "\n";
+            LogWarn << "Skipping malformed line: " << line << '\n';
         }
     }
     if (m_pos.empty()) {
-        LogError << "No TT positions were successfully loaded from " << filename << "\n";
+        LogError << "No TT positions were successfully loaded from " << filename << '\n';
         return false;
     }
     return true;
