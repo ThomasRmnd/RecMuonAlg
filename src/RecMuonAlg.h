@@ -37,6 +37,9 @@ private:
     
     JM::NavBuffer* m_buf;
 
+    std::string m_input_edm_path;
+    std::string m_output_edm_path;
+
     std::string m_loader_name;
     std::string m_cd_filler_name;
     std::string m_wp_filler_name;

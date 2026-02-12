@@ -14,9 +14,10 @@
 #include "SniperKernel/AlgFactory.h"
 #include "SniperKernel/SniperLog.h"
 
+#include "EDMPath/EDMPath.hh"
 #include "Event/CdTrackRecHeader.h"
-#include "Event/TtRecHeader.h"
-#include "Event/WpRecHeader.h"
+// #include "Event/TtRecHeader.h"
+// #include "Event/WpRecHeader.h"
 #include "EvtNavigator/EvtNavHelper.h"
 
 DECLARE_ALGORITHM(RecMuonAlg); 
@@ -25,6 +26,7 @@ RecMuonAlg::RecMuonAlg(const std::string& name) :
     AlgBase{name},
     m_ievt{0u}
 {
+    declProp("OutputEDMPath", m_output_edm_path = JM::Rec::CdTrack::Path);
     declProp("Loader", m_loader_name);
     declProp("CdFiller", m_cd_filler_name);
     declProp("WpFiller", m_wp_filler_name);
@@ -108,9 +110,17 @@ bool RecMuonAlg::execute() {
     bool wp_used = res.wp_count > 0ul;
     bool tt_used = res.tt_count > 0ul;
 
+    JM::CdTrackRecHeader* hdr = JM::getHeaderObject<JM::CdTrackRecHeader>(nav, m_output_edm_path);
+    if (hdr) {
+        LogError << "The output EDM path already exists: " << m_output_edm_path << '\n';
+        return false;
+    }
+
     JM::CdTrackRecEvt* cd_evt = cd_used ? new JM::CdTrackRecEvt() : nullptr;
-    JM::WpRecEvt* wp_evt = wp_used ? new JM::WpRecEvt() : nullptr;
-    JM::TtRecEvt* tt_evt = tt_used ? new JM::TtRecEvt() : nullptr;
+    
+    // TODO: Need to discuss about WpRecEvt and TtRecEvt
+    // JM::WpRecEvt* wp_evt = wp_used ? new JM::WpRecEvt() : nullptr;
+    // JM::TtRecEvt* tt_evt = tt_used ? new JM::TtRecEvt() : nullptr;
     
     for (int k = 0; k < trks.size(); ++k) {
         TVector3 ipos{trks.getStart(k)};
@@ -130,38 +140,38 @@ bool RecMuonAlg::execute() {
             trk->setPESum(npe);
             cd_evt->addTrack(trk);
         }
-        if (wp_used) {
-            JM::RecTrack* trk = new JM::RecTrack(ilvec, flvec);
-            trk->setQuality(quality);
-            trk->setPESum(npe);
-            wp_evt->addTrack(trk);
-        }
-        if (tt_used) {
-            float coeffs[6] = {
-                static_cast<float>(ipos.x()), static_cast<float>(ipos.y()), static_cast<float>(ipos.z()),
-                static_cast<float>(dir.x()), static_cast<float>(dir.y()), static_cast<float>(dir.z())
-            };
-            tt_evt->addTrack(2, coeffs, quality);
-            tt_evt->addPoint(static_cast<float>(ipos.x()), static_cast<float>(ipos.y()), static_cast<float>(ipos.z()));
-            tt_evt->addPoint(static_cast<float>(fpos.x()), static_cast<float>(fpos.y()), static_cast<float>(fpos.z()));
-        }
+        // if (wp_used) {
+        //     JM::RecTrack* trk = new JM::RecTrack(ilvec, flvec);
+        //     trk->setQuality(quality);
+        //     trk->setPESum(npe);
+        //     wp_evt->addTrack(trk);
+        // }
+        // if (tt_used) {
+        //     float coeffs[6] = {
+        //         static_cast<float>(ipos.x()), static_cast<float>(ipos.y()), static_cast<float>(ipos.z()),
+        //         static_cast<float>(dir.x()), static_cast<float>(dir.y()), static_cast<float>(dir.z())
+        //     };
+        //     tt_evt->addTrack(2, coeffs, quality);
+        //     tt_evt->addPoint(static_cast<float>(ipos.x()), static_cast<float>(ipos.y()), static_cast<float>(ipos.z()));
+        //     tt_evt->addPoint(static_cast<float>(fpos.x()), static_cast<float>(fpos.y()), static_cast<float>(fpos.z()));
+        // }
     }
 
     if (cd_used) {
         JM::CdTrackRecHeader* cd_hdr = new JM::CdTrackRecHeader();
         cd_hdr->setEvent(cd_evt);
-        JM::addHeaderObject(nav, cd_hdr);
+        JM::addHeaderObject(nav, cd_hdr, m_output_edm_path);
     }
-    if (wp_used) {
-        JM::WpRecHeader* wp_hdr = new JM::WpRecHeader();
-        wp_hdr->setEvent(wp_evt);
-        JM::addHeaderObject(nav, wp_hdr);
-    }
-    if (tt_used) {
-        JM::TtRecHeader* tt_hdr = new JM::TtRecHeader();
-        tt_hdr->setEvent(tt_evt);
-        JM::addHeaderObject(nav, tt_hdr);
-    }
+    // if (wp_used) {
+    //     JM::WpRecHeader* wp_hdr = new JM::WpRecHeader();
+    //     wp_hdr->setEvent(wp_evt);
+    //     JM::addHeaderObject(nav, wp_hdr);
+    // }
+    // if (tt_used) {
+    //     JM::TtRecHeader* tt_hdr = new JM::TtRecHeader();
+    //     tt_hdr->setEvent(tt_evt);
+    //     JM::addHeaderObject(nav, tt_hdr);
+    // }
 
     LogInfo << "Added the track reconstruction header\n";
 
