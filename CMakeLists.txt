@@ -22,6 +22,7 @@ DEPENDS
 
     BufferMemMgrLib
     EvtNavigator
+    EDMPath
     GeometryLib
     Identifier
     RecTools
