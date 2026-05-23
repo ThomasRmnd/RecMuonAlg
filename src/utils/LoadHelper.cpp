@@ -25,7 +25,7 @@ bool details::loadCol(CalibPmtList::const_iterator clb_first, CalibPmtList::cons
         }
 
         if (i < 0 || std::distance(table_first, table_last) <= i) {
-            LogWarn << "PMT (id: " << id << ") is out of range. Index is " << i << ", while the range is " << std::distance(table_first, table_last) << '\n';
+            LogInfo << "PMT (id: " << id << ") is out of range. Index is " << i << ", while the range is " << std::distance(table_first, table_last) << "Ignoring\n";
             continue; // TODO: return false when geometry will be updated
         }
 

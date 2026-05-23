@@ -26,6 +26,7 @@ RecMuonAlg::RecMuonAlg(const std::string& name) :
     AlgBase{name},
     m_ievt{0u}
 {
+    declProp("InputEDMPath", m_input_edm_path = JM::Calib::CdLpmt::Path); // TODO: parse it to the cd loader
     declProp("OutputEDMPath", m_output_edm_path = JM::Rec::CdTrack::Path);
     declProp("Loader", m_loader_name);
     declProp("CdFiller", m_cd_filler_name);
@@ -97,7 +98,7 @@ bool RecMuonAlg::execute() {
 
     RecTrks trks;
     if (!m_rec_tool->reconstruct(&trks)) {
-        LogWarn << "Failed to execute the reconstruction tool\n";
+        LogInfo << "Failed to execute the reconstruction tool. Ignoring\n";
         return true;
     }
 
