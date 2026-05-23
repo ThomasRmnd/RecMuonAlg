@@ -51,7 +51,7 @@ LoadingResult JointLoader::load(JM::NavBuffer* buf) {
         m_other_ts = TimeStamp{nav->TimeStamp().GetTimeSpec()};
         m_other_type = getDetectorType(nav);
         if (m_other_type == DetectorType::UNKNOWN) {
-            LogInfo << "Unexpected entry type (" << nav->getDetectorType() << ") at " << m_cur_ts << ". Ignoring\n";
+            LogInfo << "Unexpected entry type (" << nav->getDetectorType() << ") at " << m_other_ts << ". Ignoring\n";
             continue;
         }
         LogDebug << "Current entry: (type: " << static_cast<int>(m_cur_type) << ", ts: " << m_cur_ts << ")\n";
